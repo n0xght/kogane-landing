@@ -2,8 +2,7 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-  site: 'https://n0xght.github.io',
-  base: '/kogane-landing',
+  site: 'https://kogane.env.pm',
   output: 'static',
   integrations: [sitemap()],
   build: {

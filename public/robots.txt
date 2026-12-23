@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://n0xght.github.io/kogane-landing/sitemap-index.xml
+Sitemap: https://kogane.env.pm/sitemap-index.xml

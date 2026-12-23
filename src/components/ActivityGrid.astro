@@ -2,95 +2,67 @@
 import activity from '../data/activity.json';
 import { SITE } from '../data/site';
 
-interface DayEntry {
+interface AttemptEntry {
   date: string;
-  success: number;
-  failed: number;
-  pending: number;
+  status: 'success' | 'failed' | 'pending' | string;
 }
 
-const totalWeeks = 12;
-const endDate = new Date(`${activity.updatedAt}T00:00:00Z`);
-const dayMap = new Map<string, DayEntry>();
-for (const entry of activity.days as DayEntry[]) {
-  dayMap.set(entry.date, entry);
-}
-
-const endDow = (endDate.getUTCDay() + 6) % 7;
-const currentWeekMonday = new Date(endDate);
-currentWeekMonday.setUTCDate(endDate.getUTCDate() - endDow);
-
-const startDate = new Date(currentWeekMonday);
-startDate.setUTCDate(currentWeekMonday.getUTCDate() - (totalWeeks - 1) * 7);
+const MAX_SLOTS = 50; // Strict 5 rows x 10 columns
+const rawAttempts = (activity.attempts ?? []) as AttemptEntry[];
 
 const monthsShort = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-const daysShort = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
-
-const formatDateId = (iso: string, dowIndex: number) => {
+const formatDateId = (iso: string) => {
   const [y, m, d] = iso.split('-').map(Number);
-  return `${daysShort[dowIndex]}, ${d} ${monthsShort[(m || 1) - 1]} ${y}`;
+  return `${d} ${monthsShort[(m || 1) - 1]} ${y}`;
 };
 
-type CellState = 'idle' | 'success' | 'failed' | 'pending' | 'mixed' | 'future';
+type SlotStatus = 'success' | 'failed' | 'pending' | 'empty';
 
-interface GridCell {
-  iso: string;
-  labelDate: string;
-  success: number;
-  failed: number;
-  pending: number;
-  total: number;
-  state: CellState;
-  monthTag: string;
+interface SlotCell {
+  index: number;
+  status: SlotStatus;
+  dateLabel: string;
+  detail: string;
+  aria: string;
 }
 
-const cells: GridCell[] = [];
-const totalCells = totalWeeks * 7;
-for (let i = 0; i < totalCells; i++) {
-  const d = new Date(startDate);
-  d.setUTCDate(startDate.getUTCDate() + i);
-  const iso = d.toISOString().slice(0, 10);
-  const dow = i % 7;
-  const isFuture = d.getTime() > endDate.getTime();
-  const rec = dayMap.get(iso);
-  const success = rec?.success ?? 0;
-  const failed = rec?.failed ?? 0;
-  const pending = rec?.pending ?? 0;
-  const total = success + failed + pending;
+const statusText: Record<SlotStatus, string> = {
+  success: 'Success',
+  failed: 'Failed',
+  pending: 'Pending',
+  empty: 'Kosong',
+};
 
-  let state: CellState = isFuture ? 'future' : 'idle';
-  if (!isFuture && total > 0) {
-    if (pending > 0 && success === 0 && failed === 0) state = 'pending';
-    else if (success > 0 && failed > 0) state = 'mixed';
-    else if (success > 0) state = 'success';
-    else if (failed > 0) state = 'failed';
-    else state = 'pending';
+const slots: SlotCell[] = Array.from({ length: MAX_SLOTS }, (_, idx) => {
+  const item = rawAttempts[idx];
+  if (!item) {
+    return {
+      index: idx + 1,
+      status: 'empty',
+      dateLabel: '',
+      detail: `Slot #${idx + 1} — Belum ada antrean`,
+      aria: `Slot #${idx + 1}: Belum ada antrean`,
+    };
   }
+  const st: SlotStatus =
+    item.status === 'success' ? 'success' : item.status === 'failed' ? 'failed' : 'pending';
+  const dText = formatDateId(item.date);
+  return {
+    index: idx + 1,
+    status: st,
+    dateLabel: dText,
+    detail: `Antrean #${idx + 1} (${dText}) — ${statusText[st]}`,
+    aria: `Antrean #${idx + 1}, ${dText}: ${statusText[st]}`,
+  };
+});
 
-  cells.push({
-    iso,
-    labelDate: formatDateId(iso, dow),
-    success,
-    failed,
-    pending,
-    total,
-    state,
-    monthTag: dow === 0 ? monthsShort[d.getUTCMonth()] : '',
-  });
-}
-
-const weeks: GridCell[][] = Array.from({ length: totalWeeks }, (_, w) =>
-  cells.slice(w * 7, w * 7 + 7)
-);
-
-const totalSuccess = activity.summary.success ?? 0;
-const totalFailed = activity.summary.failed ?? 0;
-const totalPending = activity.summary.pending ?? 0;
+const totalSuccess = activity.summary?.success ?? 0;
+const totalFailed = activity.summary?.failed ?? 0;
+const totalPending = activity.summary?.pending ?? 0;
 const finishedTotal = totalSuccess + totalFailed;
 const successRate = finishedTotal > 0 ? Math.round((totalSuccess / finishedTotal) * 100) : 0;
 
-const updatedDisplay = formatDateId(activity.updatedAt, endDow);
-const defaultInspectorText = `${updatedDisplay} — ${totalSuccess} Success · ${totalFailed} Failed · ${totalPending} Pending`;
+const defaultInspectorText = `${rawAttempts.length}/50 slot terisi · Update ${formatDateId(activity.updatedAt)}`;
 ---
 
 <section id="status-bot" class="section" aria-labelledby="activity-title">
@@ -115,54 +87,16 @@ const defaultInspectorText = `${updatedDisplay} — ${totalSuccess} Success · $
         </div>
       </div>
 
-      <div class="grid-scroll" tabindex="0" aria-label="Grafik aktivitas bot 12 minggu">
-        <div class="calendar-frame">
-          <div class="day-axis" aria-hidden="true">
-            <span>Sen</span>
-            <span></span>
-            <span>Rab</span>
-            <span></span>
-            <span>Jum</span>
-            <span></span>
-            <span>Min</span>
-          </div>
-
-          <div class="weeks-wrap">
-            <div class="month-row" aria-hidden="true">
-              {weeks.map((week, idx) => {
-                const prevMonth = idx > 0 ? weeks[idx - 1][0]?.monthTag : '';
-                const current = week[0]?.monthTag ?? '';
-                const show = idx === 0 || current !== prevMonth;
-                return <span class="month-label">{show ? current : ''}</span>;
-              })}
-            </div>
-
-            <div class="weeks-grid">
-              {weeks.map((week) => (
-                <div class="week-col">
-                  {week.map((cell) => {
-                    if (cell.state === 'future') {
-                      return <span class="cell cell--future" aria-hidden="true" />;
-                    }
-                    const ariaText = `${cell.labelDate}: ${cell.success} success, ${cell.failed} failed, ${cell.pending} pending`;
-                    return (
-                      <button
-                        type="button"
-                        class={`cell cell--${cell.state}`}
-                        data-state={cell.state}
-                        data-success={cell.success}
-                        data-failed={cell.failed}
-                        data-pending={cell.pending}
-                        data-detail={`${cell.labelDate} — ${cell.total === 0 ? 'Kosong' : `${cell.success} Success · ${cell.failed} Failed · ${cell.pending} Pending`}`}
-                        aria-label={ariaText}
-                      />
-                    );
-                  })}
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+      <div class="attempts-grid" role="group" aria-label="Grid 5 baris kali 10 kolom untuk 50 antrean terakhir">
+        {slots.map((slot) => (
+          <button
+            type="button"
+            class={`cell cell--${slot.status}`}
+            data-status={slot.status}
+            data-detail={slot.detail}
+            aria-label={slot.aria}
+          />
+        ))}
       </div>
 
       <div class="board-bottom">
@@ -170,11 +104,11 @@ const defaultInspectorText = `${updatedDisplay} — ${totalSuccess} Success · $
           {defaultInspectorText}
         </p>
 
-        <div class="legend" aria-label="Legenda status">
+        <div class="legend" aria-label="Legenda warna">
           <span class="legend-item"><i class="swatch swatch--success"></i> Success</span>
           <span class="legend-item"><i class="swatch swatch--failed"></i> Failed</span>
           <span class="legend-item"><i class="swatch swatch--pending"></i> Pending</span>
-          <span class="legend-item"><i class="swatch swatch--idle"></i> Kosong</span>
+          <span class="legend-item"><i class="swatch swatch--empty"></i> Kosong</span>
         </div>
       </div>
     </div>
@@ -184,7 +118,7 @@ const defaultInspectorText = `${updatedDisplay} — ${totalSuccess} Success · $
 <script>
   const inspector = document.getElementById('activity-inspector');
   const filterBtns = document.querySelectorAll<HTMLButtonElement>('.filter-btn');
-  const cells = document.querySelectorAll<HTMLButtonElement>('.weeks-grid button.cell');
+  const cells = document.querySelectorAll<HTMLButtonElement>('.attempts-grid button.cell');
 
   cells.forEach((btn) => {
     const showDetail = () => {
@@ -207,14 +141,8 @@ const defaultInspectorText = `${updatedDisplay} — ${totalSuccess} Success · $
       });
 
       cells.forEach((cell) => {
-        const s = Number(cell.dataset.success || 0);
-        const f = Number(cell.dataset.failed || 0);
-        const p = Number(cell.dataset.pending || 0);
-        let matches = true;
-        if (target === 'success') matches = s > 0;
-        if (target === 'failed') matches = f > 0;
-        if (target === 'pending') matches = p > 0;
-        cell.classList.toggle('is-dimmed', !matches && target !== 'all');
+        const matches = target === 'all' || cell.dataset.status === target;
+        cell.classList.toggle('is-dimmed', !matches);
       });
     });
   });
@@ -296,126 +224,56 @@ const defaultInspectorText = `${updatedDisplay} — ${totalSuccess} Success · $
     border-color: var(--ink);
   }
 
-  .grid-scroll {
-    margin-block: 1.15rem 1rem;
-    overflow-x: auto;
-    padding-bottom: 0.25rem;
-  }
-
-  .calendar-frame {
-    display: inline-flex;
-    align-items: flex-end;
-    gap: 0.5rem;
-    min-width: max-content;
-  }
-
-  .day-axis {
+  /* Strict 5 rows x 10 columns punchcard grid, fits cleanly on 390px mobile without overflow */
+  .attempts-grid {
     display: grid;
-    grid-template-rows: repeat(7, 17px);
-    gap: 4px;
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    color: var(--ink-muted);
-    align-items: center;
-  }
-
-  .weeks-wrap {
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-  }
-
-  .month-row {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: 17px;
-    gap: 4px;
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    color: var(--ink-muted);
-  }
-
-  .weeks-grid {
-    display: flex;
-    gap: 4px;
-  }
-
-  .week-col {
-    display: grid;
-    grid-template-rows: repeat(7, 17px);
-    gap: 4px;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    grid-template-rows: repeat(5, auto);
+    gap: 6px;
+    max-width: 540px;
+    margin-block: 1.25rem;
   }
 
   @media (min-width: 768px) {
-    .day-axis {
-      grid-template-rows: repeat(7, 24px);
-      gap: 6px;
-      font-size: 0.75rem;
-    }
-    .month-row {
-      grid-auto-columns: 24px;
-      gap: 6px;
-      font-size: 0.75rem;
-    }
-    .weeks-grid {
-      gap: 6px;
-    }
-    .week-col {
-      grid-template-rows: repeat(7, 24px);
-      gap: 6px;
+    .attempts-grid {
+      gap: 9px;
+      max-width: 620px;
     }
   }
 
   .cell {
-    width: 17px;
-    height: 17px;
+    width: 100%;
+    aspect-ratio: 1;
     padding: 0;
-    border-radius: 4px;
-    border: 1px solid rgba(23, 34, 43, 0.12);
+    border-radius: 5px;
+    border: 1px solid rgba(23, 34, 43, 0.14);
     cursor: pointer;
     transition: transform 120ms var(--ease-calm), opacity 160ms var(--ease-calm);
   }
 
-  @media (min-width: 768px) {
-    .cell {
-      width: 24px;
-      height: 24px;
-    }
-  }
-
-  .cell--future {
-    visibility: hidden;
-    pointer-events: none;
-  }
-
-  button.cell:hover,
-  button.cell:focus-visible {
-    transform: scale(1.15);
+  .cell:hover,
+  .cell:focus-visible {
+    transform: scale(1.12);
     border-color: var(--ink);
   }
 
-  .cell--idle {
+  .cell--empty {
     background: var(--status-idle);
   }
 
   .cell--success {
     background: var(--status-success);
-    border-color: rgba(30, 89, 54, 0.45);
+    border-color: rgba(30, 89, 54, 0.5);
   }
 
   .cell--failed {
     background: var(--status-failed);
-    border-color: rgba(168, 43, 43, 0.45);
+    border-color: rgba(168, 43, 43, 0.5);
   }
 
   .cell--pending {
     background: var(--status-pending);
-    border-color: rgba(71, 91, 107, 0.4);
-  }
-
-  .cell--mixed {
-    background: linear-gradient(135deg, var(--status-success) 50%, var(--status-failed) 50%);
-    border-color: rgba(23, 34, 43, 0.35);
+    border-color: rgba(71, 91, 107, 0.45);
   }
 
   .cell.is-dimmed {
@@ -478,7 +336,7 @@ const defaultInspectorText = `${updatedDisplay} — ${totalSuccess} Success · $
   .swatch--pending {
     background: var(--status-pending);
   }
-  .swatch--idle {
+  .swatch--empty {
     background: var(--status-idle);
   }
 </style>

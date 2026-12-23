@@ -61,15 +61,21 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   .hero {
     position: relative;
     overflow: hidden;
-    padding-top: 1.5rem;
-    padding-bottom: 4.5rem;
+    min-height: calc(100vh - 63px);
+    min-height: calc(100svh - 63px);
+    display: grid;
+    align-items: center;
+    padding-top: 1.25rem;
+    padding-bottom: 5.5rem;
     background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 56%, var(--sky-horizon) 88%, var(--ground-cloud) 100%);
   }
 
-  @media (min-width: 768px) {
+  @media (min-width: 860px) {
     .hero {
-      padding-top: 4rem;
-      padding-bottom: 6.25rem;
+      height: calc(100vh - 63px);
+      height: calc(100svh - 63px);
+      padding-top: 2rem;
+      padding-bottom: 7.5rem;
     }
   }
 
@@ -126,7 +132,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     z-index: 2;
     display: grid;
     grid-template-columns: 1fr;
-    gap: 1.5rem;
+    gap: 1.25rem;
     align-items: center;
   }
 
@@ -155,7 +161,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.65rem;
+    gap: 0.55rem;
   }
 
   .speech-bubble {
@@ -164,8 +170,8 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     color: var(--ink);
     border: 2px solid var(--ink);
     border-radius: var(--r-md);
-    padding: 0.5rem 0.9rem;
-    font-size: 0.9rem;
+    padding: 0.45rem 0.85rem;
+    font-size: 0.88rem;
     font-weight: 700;
     box-shadow: 0 5px 0 rgba(23, 34, 43, 0.12);
   }
@@ -184,7 +190,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   }
 
   .hero-mascot {
-    width: 170px;
+    width: 160px;
     height: auto;
     filter: drop-shadow(0 16px 24px rgba(23, 34, 43, 0.16));
   }
@@ -228,14 +234,14 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   .hero-sub {
     max-width: 48ch;
     color: var(--ink);
-    font-size: 1.08rem;
+    font-size: 1.05rem;
   }
 
   .hero-actions {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
-    margin-top: 1.4rem;
+    gap: 0.7rem;
+    margin-top: 1.25rem;
   }
 
   @media (min-width: 520px) {

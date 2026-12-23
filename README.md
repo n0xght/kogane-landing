@@ -2,7 +2,7 @@
 
 Landing page statis (Astro) untuk **Kogane Store** — panduan non-teknis layanan verifikasi status mahasiswa Google One AI Student (`https://t.me/kogane_verifier_bot`).
 
-- **Live URL:** `https://n0xght.github.io/kogane-landing/`
+- **Live URL:** `https://kogane.env.pm/`
 
 ## Pengembangan Lokal
 

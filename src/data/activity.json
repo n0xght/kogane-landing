@@ -1,17 +1,19 @@
 {
   "updatedAt": "2026-12-23",
-  "windowDays": 84,
+  "maxSlots": 50,
   "summary": {
     "success": 1,
     "failed": 1,
     "pending": 0
   },
-  "days": [
+  "attempts": [
     {
       "date": "2026-12-21",
-      "success": 1,
-      "failed": 1,
-      "pending": 0
+      "status": "failed"
+    },
+    {
+      "date": "2026-12-21",
+      "status": "success"
     }
   ]
 }

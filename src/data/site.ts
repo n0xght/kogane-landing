@@ -1,7 +1,7 @@
 export const SITE = {
   name: 'Kogane Store',
   tagline: 'Bantu verifikasi status mahasiswa Google AI Student (AI Plus / AI Pro) region Indonesia.',
-  url: 'https://n0xght.github.io/kogane-landing',
+  url: 'https://kogane.env.pm',
   botUrl: 'https://t.me/kogane_verifier_bot',
   botHandle: '@kogane_verifier_bot',
   hero: {
@@ -19,8 +19,8 @@ export const SITE = {
     { label: 'FAQ', href: '#faq' },
   ],
   activitySection: {
-    title: 'Rekap Antrean Bot',
-    lead: 'Hijau lolos · Merah gagal · Abu-abu antre.',
+    title: '50 Antrean Terakhir',
+    lead: '1 kotak = 1 percobaan. Hijau lolos · Merah gagal · Abu-abu antre.',
   },
   stepsSection: {
     title: 'Cara Pesan',
