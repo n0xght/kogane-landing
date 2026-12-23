@@ -5,20 +5,17 @@ import { SITE } from '../data/site';
 <section id="cara-pesan" class="section" aria-labelledby="steps-title">
   <div class="container">
     <div class="section-head">
-      <span class="section-kicker">{SITE.stepsSection.kicker}</span>
       <h2 id="steps-title">{SITE.stepsSection.title}</h2>
-      <p>{SITE.stepsSection.lead}</p>
     </div>
 
-    <ol class="steps-grid">
-      {SITE.stepsSection.steps.map((step) => (
-        <li class="step-card">
-          <div class="step-head">
-            <span class="step-num tabular">{step.num}</span>
+    <ol class="flow-list">
+      {SITE.stepsSection.steps.map((step, i) => (
+        <li class="flow-item">
+          <span class="flow-index tabular">{i + 1}.</span>
+          <div>
             <h3>{step.title}</h3>
+            <p>{step.body}</p>
           </div>
-          <p class="step-body">{step.body}</p>
-          <p class="step-callout">{step.callout}</p>
         </li>
       ))}
     </ol>
@@ -26,80 +23,46 @@ import { SITE } from '../data/site';
 </section>
 
 <style>
-  .steps-grid {
+  .flow-list {
     margin: 0;
     padding: 0;
     list-style: none;
     display: grid;
     grid-template-columns: 1fr;
-    gap: 1rem;
+    gap: 1.15rem 2.5rem;
   }
 
-  @media (min-width: 720px) {
-    .steps-grid {
+  @media (min-width: 768px) {
+    .flow-list {
       grid-template-columns: repeat(2, 1fr);
-      gap: 1.25rem;
     }
   }
 
-  @media (min-width: 1060px) {
-    .steps-grid {
-      grid-template-columns: repeat(3, 1fr);
-    }
-  }
-
-  .step-card {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 0.75rem;
-    padding: 1.25rem;
-    background: #ffffff;
-    border: 1px solid var(--line);
-    border-radius: var(--r-md);
-  }
-
-  .step-head {
+  .flow-item {
     display: flex;
     align-items: flex-start;
     gap: 0.75rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--line);
   }
 
-  .step-num {
+  .flow-index {
     flex-shrink: 0;
-    display: inline-grid;
-    place-items: center;
-    width: 34px;
-    height: 34px;
-    border-radius: var(--r-sm);
-    background: var(--surface-meadow);
-    color: var(--accent);
-    border: 1px solid rgba(40, 114, 70, 0.25);
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
     font-weight: 700;
+    color: var(--accent);
+    line-height: 1.25;
   }
 
-  .step-head h3 {
-    margin: 0.1rem 0 0;
-    font-size: 1.08rem;
+  .flow-item h3 {
+    margin: 0 0 0.25rem;
+    font-size: 1.05rem;
   }
 
-  .step-body {
+  .flow-item p {
     margin: 0;
     font-size: 0.94rem;
     color: var(--ink-muted);
-  }
-
-  .step-callout {
-    margin: 0;
-    padding: 0.55rem 0.75rem;
-    border-radius: var(--r-sm);
-    background: var(--surface-mist);
-    border-left: 3px solid var(--accent-sky);
-    color: var(--ink);
-    font-size: 0.84rem;
-    font-weight: 600;
-    line-height: 1.45;
   }
 </style>

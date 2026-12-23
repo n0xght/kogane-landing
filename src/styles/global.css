@@ -86,18 +86,8 @@ summary:focus-visible {
 }
 
 .section-head {
-  margin-bottom: 1.75rem;
+  margin-bottom: 1.5rem;
   max-width: var(--prose-max);
-}
-
-.section-kicker {
-  display: inline-block;
-  margin-bottom: 0.5rem;
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--accent);
-  letter-spacing: 0.02em;
 }
 
 h1,

@@ -5,14 +5,24 @@ import { SITE } from '../data/site';
 <section id="panduan-bot" class="section section--mist" aria-labelledby="cmd-title">
   <div class="container">
     <div class="section-head">
-      <span class="section-kicker">{SITE.commandsSection.kicker}</span>
       <h2 id="cmd-title">{SITE.commandsSection.title}</h2>
-      <p>{SITE.commandsSection.lead}</p>
     </div>
 
     <div class="split-board">
       <div class="panel">
-        <h3>Arti Status Order</h3>
+        <h3>Perintah Bot</h3>
+        <ul class="cmd-list">
+          {SITE.commandsSection.commands.map((item) => (
+            <li class="cmd-row">
+              <code>{item.cmd}</code>
+              <span>{item.desc}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="panel">
+        <h3>Arti Status</h3>
         <ul class="status-list">
           {SITE.commandsSection.statuses.map((st) => (
             <li class="status-row">
@@ -20,28 +30,10 @@ import { SITE } from '../data/site';
                 <i class="dot" aria-hidden="true"></i>
                 <code>{st.code}</code>
               </span>
-              <p>{st.desc}</p>
+              <span>{st.desc}</span>
             </li>
           ))}
         </ul>
-      </div>
-
-      <div class="panel">
-        <h3>Perintah di {SITE.botHandle}</h3>
-        <ul class="cmd-list">
-          {SITE.commandsSection.commands.map((item) => (
-            <li class="cmd-row">
-              <code class="cmd-name">{item.cmd}</code>
-              <span class="cmd-desc">{item.desc}</span>
-            </li>
-          ))}
-        </ul>
-
-        <div class="panel-cta">
-          <a class="btn btn--primary" href={SITE.botUrl} target="_blank" rel="noopener noreferrer">
-            Coba Perintah di Bot
-          </a>
-        </div>
       </div>
     </div>
   </div>
@@ -57,7 +49,7 @@ import { SITE } from '../data/site';
   @media (min-width: 860px) {
     .split-board {
       grid-template-columns: 1fr 1fr;
-      gap: 1.5rem;
+      gap: 2rem;
     }
   }
 
@@ -68,51 +60,53 @@ import { SITE } from '../data/site';
     padding: 1.25rem;
   }
 
-  @media (min-width: 768px) {
-    .panel {
-      padding: 1.65rem;
-    }
-  }
-
   .panel h3 {
-    margin-bottom: 1rem;
-    padding-bottom: 0.7rem;
+    margin-bottom: 0.9rem;
+    padding-bottom: 0.55rem;
     border-bottom: 1px solid var(--line);
   }
 
-  .status-list,
-  .cmd-list {
+  .cmd-list,
+  .status-list {
     margin: 0;
     padding: 0;
     list-style: none;
     display: flex;
     flex-direction: column;
-    gap: 0.85rem;
+    gap: 0.65rem;
   }
 
+  .cmd-row,
   .status-row {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.3rem;
+    gap: 0.25rem;
+    font-size: 0.92rem;
+    color: var(--ink-muted);
   }
 
-  .status-row p {
-    margin: 0;
-    font-size: 0.91rem;
+  @media (min-width: 520px) {
+    .cmd-row,
+    .status-row {
+      flex-direction: row;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
   }
 
   .badge {
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
+    flex-shrink: 0;
   }
 
   .dot {
-    width: 10px;
-    height: 10px;
+    width: 9px;
+    height: 9px;
     border-radius: 50%;
-    flex-shrink: 0;
   }
 
   .badge--success .dot {
@@ -123,49 +117,5 @@ import { SITE } from '../data/site';
   }
   .badge--neutral .dot {
     background: var(--status-pending);
-  }
-
-  .cmd-row {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.3rem;
-    padding-bottom: 0.65rem;
-    border-bottom: 1px dashed var(--line);
-  }
-
-  .cmd-row:last-child {
-    border-bottom: none;
-    padding-bottom: 0;
-  }
-
-  .cmd-name {
-    flex-shrink: 0;
-    font-weight: 700;
-    background: var(--surface-meadow);
-    color: var(--accent);
-  }
-
-  .cmd-desc {
-    font-size: 0.9rem;
-    color: var(--ink-muted);
-    text-align: left;
-  }
-
-  @media (min-width: 520px) {
-    .cmd-row {
-      flex-direction: row;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 0.75rem;
-    }
-
-    .cmd-desc {
-      text-align: right;
-    }
-  }
-
-  .panel-cta {
-    margin-top: 1.35rem;
   }
 </style>

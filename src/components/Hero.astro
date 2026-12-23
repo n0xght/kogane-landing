@@ -4,7 +4,6 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
 
 <section class="hero" aria-labelledby="hero-title">
-  <!-- Serene daytime sky, drifting cloud silhouettes, and green horizon meadow matching user mood reference -->
   <div class="hero-backdrop" aria-hidden="true">
     <svg class="clouds clouds--left" viewBox="0 0 320 140" fill="none">
       <path d="M24 112C10 112 0 102 0 88C0 75 10 64 24 64C29 44 48 30 70 30C92 30 110 43 117 61C124 54 134 50 146 50C170 50 190 69 191 93H24V112Z" fill="#FFFFFF" fill-opacity="0.72"/>
@@ -19,7 +18,6 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
       <path d="M0 152C185 112 385 108 615 138C865 170 1140 132 1440 148V210H0V152Z" fill="#7EC87A"/>
       <path d="M0 168C290 136 560 156 840 174C1090 190 1280 160 1440 168V210H0V168Z" fill="#63B266"/>
       <path d="M0 184C360 168 740 188 1440 176V210H0V184Z" fill="#F9FCFE"/>
-      <!-- Subtle horizon utility pole silhouette echoing nostalgic afternoon anime vista -->
       <g stroke="#4E758E" stroke-opacity="0.55" stroke-width="2" stroke-linecap="round">
         <line x1="1296" y1="86" x2="1296" y2="152"/>
         <line x1="1282" y1="98" x2="1310" y2="98"/>
@@ -30,7 +28,6 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 
   <div class="container hero-grid">
     <div class="hero-copy">
-      <p class="hero-kicker">{SITE.hero.kicker}</p>
       <h1 id="hero-title">{SITE.hero.title}</h1>
       <p class="hero-sub">{SITE.hero.subtitle}</p>
 
@@ -42,24 +39,16 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
           {SITE.hero.secondaryCta}
         </a>
       </div>
-
-      <ul class="hero-facts" aria-label="Ringkasan layanan">
-        {SITE.hero.quickFacts.map((fact) => (
-          <li>{fact}</li>
-        ))}
-      </ul>
     </div>
 
     <div class="hero-stage">
       <figure class="mascot-card">
-        <figcaption class="speech-bubble">
-          <span>{SITE.hero.bubble}</span>
-        </figcaption>
+        <figcaption class="speech-bubble">{SITE.hero.bubble}</figcaption>
         <img
           src={`${base}mascot.png`}
-          alt="Maskot Kogane Store — makhluk bersayap putih ceria mengawal verifikasi"
-          width="340"
-          height="340"
+          alt="Maskot Kogane Store"
+          width="320"
+          height="320"
           class="hero-mascot"
           fetchpriority="high"
         />
@@ -72,15 +61,15 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   .hero {
     position: relative;
     overflow: hidden;
-    padding-top: 1.15rem;
-    padding-bottom: 3.75rem;
+    padding-top: 1.5rem;
+    padding-bottom: 4.5rem;
     background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 56%, var(--sky-horizon) 88%, var(--ground-cloud) 100%);
   }
 
   @media (min-width: 768px) {
     .hero {
-      padding-top: 3.5rem;
-      padding-bottom: 5.75rem;
+      padding-top: 4rem;
+      padding-bottom: 6.25rem;
     }
   }
 
@@ -137,7 +126,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     z-index: 2;
     display: grid;
     grid-template-columns: 1fr;
-    gap: 1.15rem;
+    gap: 1.5rem;
     align-items: center;
   }
 
@@ -166,52 +155,43 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.6rem;
-    max-width: 260px;
-  }
-
-  @media (min-width: 860px) {
-    .mascot-card {
-      max-width: 350px;
-    }
+    gap: 0.65rem;
   }
 
   .speech-bubble {
     position: relative;
-    background: rgba(255, 255, 255, 0.94);
+    background: rgba(255, 255, 255, 0.95);
     color: var(--ink);
     border: 2px solid var(--ink);
     border-radius: var(--r-md);
-    padding: 0.65rem 0.9rem;
-    font-size: 0.88rem;
-    font-weight: 600;
-    line-height: 1.4;
-    text-align: center;
-    box-shadow: 0 6px 0 rgba(23, 34, 43, 0.12);
+    padding: 0.5rem 0.9rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+    box-shadow: 0 5px 0 rgba(23, 34, 43, 0.12);
   }
 
   .speech-bubble::after {
     content: "";
     position: absolute;
     left: 50%;
-    bottom: -9px;
-    width: 14px;
-    height: 14px;
-    background: rgba(255, 255, 255, 0.94);
+    bottom: -8px;
+    width: 12px;
+    height: 12px;
+    background: rgba(255, 255, 255, 0.95);
     border-right: 2px solid var(--ink);
     border-bottom: 2px solid var(--ink);
     transform: translateX(-50%) rotate(45deg);
   }
 
   .hero-mascot {
-    width: 148px;
+    width: 170px;
     height: auto;
     filter: drop-shadow(0 16px 24px rgba(23, 34, 43, 0.16));
   }
 
   @media (min-width: 860px) {
     .hero-mascot {
-      width: 290px;
+      width: 280px;
     }
   }
 
@@ -245,30 +225,17 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     }
   }
 
-  .hero-kicker {
-    display: inline-block;
-    margin: 0 0 0.7rem;
-    padding: 0.25rem 0.7rem;
-    border-radius: var(--r-sm);
-    background: rgba(255, 255, 255, 0.75);
-    border: 1px solid rgba(23, 34, 43, 0.14);
-    color: var(--ink);
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    font-weight: 600;
-  }
-
   .hero-sub {
-    max-width: 58ch;
+    max-width: 48ch;
     color: var(--ink);
-    font-size: 1.03rem;
+    font-size: 1.08rem;
   }
 
   .hero-actions {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
-    margin-block: 1.35rem 1.25rem;
+    margin-top: 1.4rem;
   }
 
   @media (min-width: 520px) {
@@ -276,30 +243,5 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
       flex-direction: row;
       flex-wrap: wrap;
     }
-  }
-
-  .hero-facts {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: var(--ink);
-  }
-
-  .hero-facts li {
-    position: relative;
-    padding-left: 1.2rem;
-  }
-
-  .hero-facts li::before {
-    content: "•";
-    position: absolute;
-    left: 0.15rem;
-    color: var(--accent);
-    font-weight: 800;
   }
 </style>

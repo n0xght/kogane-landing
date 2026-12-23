@@ -16,7 +16,6 @@ for (const entry of activity.days as DayEntry[]) {
   dayMap.set(entry.date, entry);
 }
 
-// Align columns to real Mon (0) -> Sun (6) calendar rows
 const endDow = (endDate.getUTCDay() + 6) % 7;
 const currentWeekMonday = new Date(endDate);
 currentWeekMonday.setUTCDate(endDate.getUTCDate() - endDow);
@@ -61,17 +60,11 @@ for (let i = 0; i < totalCells; i++) {
 
   let state: CellState = isFuture ? 'future' : 'idle';
   if (!isFuture && total > 0) {
-    if (pending > 0 && success === 0 && failed === 0) {
-      state = 'pending';
-    } else if (success > 0 && failed > 0) {
-      state = 'mixed';
-    } else if (success > 0) {
-      state = 'success';
-    } else if (failed > 0) {
-      state = 'failed';
-    } else {
-      state = 'pending';
-    }
+    if (pending > 0 && success === 0 && failed === 0) state = 'pending';
+    else if (success > 0 && failed > 0) state = 'mixed';
+    else if (success > 0) state = 'success';
+    else if (failed > 0) state = 'failed';
+    else state = 'pending';
   }
 
   cells.push({
@@ -94,40 +87,27 @@ const totalSuccess = activity.summary.success ?? 0;
 const totalFailed = activity.summary.failed ?? 0;
 const totalPending = activity.summary.pending ?? 0;
 const finishedTotal = totalSuccess + totalFailed;
-const allTotal = finishedTotal + totalPending;
 const successRate = finishedTotal > 0 ? Math.round((totalSuccess / finishedTotal) * 100) : 0;
 
-const pctSuccess = allTotal > 0 ? (totalSuccess / allTotal) * 100 : 0;
-const pctFailed = allTotal > 0 ? (totalFailed / allTotal) * 100 : 0;
-const pctPending = allTotal > 0 ? (totalPending / allTotal) * 100 : 0;
-
 const updatedDisplay = formatDateId(activity.updatedAt, endDow);
-const defaultInspectorText = `${updatedDisplay} — Total ${totalSuccess} lolos, ${totalFailed} gagal, ${totalPending} antre.`;
+const defaultInspectorText = `${updatedDisplay} — ${totalSuccess} Success · ${totalFailed} Failed · ${totalPending} Pending`;
 ---
 
 <section id="status-bot" class="section" aria-labelledby="activity-title">
   <div class="container">
     <div class="section-head">
-      <span class="section-kicker">{SITE.activitySection.kicker}</span>
       <h2 id="activity-title">{SITE.activitySection.title}</h2>
       <p>{SITE.activitySection.lead}</p>
     </div>
 
     <div class="board">
       <div class="board-top">
-        <div class="rate-block">
-          <div class="rate-main">
-            <span class="rate-num tabular">{finishedTotal > 0 ? `${successRate}%` : '—'}</span>
-            <span class="rate-label">Success Rate</span>
-          </div>
-          <div class="rate-counts tabular">
-            <span class="count-pill count-pill--success">Hijau: {totalSuccess} Success</span>
-            <span class="count-pill count-pill--failed">Merah: {totalFailed} Failed</span>
-            <span class="count-pill count-pill--pending">Abu: {totalPending} Pending</span>
-          </div>
+        <div class="rate-main tabular">
+          <span class="rate-num">{finishedTotal > 0 ? `${successRate}%` : '—'}</span>
+          <span class="rate-meta">Success Rate ({totalSuccess} lolos · {totalFailed} gagal · {totalPending} antre)</span>
         </div>
 
-        <div class="filter-group" role="group" aria-label="Filter status papan aktivitas">
+        <div class="filter-group" role="group" aria-label="Filter status">
           <button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">Semua</button>
           <button type="button" class="filter-btn" data-filter="success" aria-pressed="false">Success</button>
           <button type="button" class="filter-btn" data-filter="failed" aria-pressed="false">Failed</button>
@@ -135,86 +115,68 @@ const defaultInspectorText = `${updatedDisplay} — Total ${totalSuccess} lolos,
         </div>
       </div>
 
-      <div class="board-body">
-        <div class="grid-scroll" tabindex="0" aria-label="Grafik kalender aktivitas 12 minggu">
-          <div class="calendar-frame">
-            <div class="day-axis" aria-hidden="true">
-              <span>Sen</span>
-              <span></span>
-              <span>Rab</span>
-              <span></span>
-              <span>Jum</span>
-              <span></span>
-              <span>Min</span>
+      <div class="grid-scroll" tabindex="0" aria-label="Grafik aktivitas bot 12 minggu">
+        <div class="calendar-frame">
+          <div class="day-axis" aria-hidden="true">
+            <span>Sen</span>
+            <span></span>
+            <span>Rab</span>
+            <span></span>
+            <span>Jum</span>
+            <span></span>
+            <span>Min</span>
+          </div>
+
+          <div class="weeks-wrap">
+            <div class="month-row" aria-hidden="true">
+              {weeks.map((week, idx) => {
+                const prevMonth = idx > 0 ? weeks[idx - 1][0]?.monthTag : '';
+                const current = week[0]?.monthTag ?? '';
+                const show = idx === 0 || current !== prevMonth;
+                return <span class="month-label">{show ? current : ''}</span>;
+              })}
             </div>
 
-            <div class="weeks-wrap">
-              <div class="month-row" aria-hidden="true">
-                {weeks.map((week, idx) => {
-                  const prevMonth = idx > 0 ? weeks[idx - 1][0]?.monthTag : '';
-                  const current = week[0]?.monthTag ?? '';
-                  const show = idx === 0 || current !== prevMonth;
-                  return <span class="month-label">{show ? current : ''}</span>;
-                })}
-              </div>
-
-              <div class="weeks-grid">
-                {weeks.map((week) => (
-                  <div class="week-col">
-                    {week.map((cell) => {
-                      if (cell.state === 'future') {
-                        return <span class="cell cell--future" aria-hidden="true" />;
-                      }
-                      const ariaText = `${cell.labelDate}: ${cell.success} success, ${cell.failed} failed, ${cell.pending} pending`;
-                      return (
-                        <button
-                          type="button"
-                          class={`cell cell--${cell.state}`}
-                          data-state={cell.state}
-                          data-success={cell.success}
-                          data-failed={cell.failed}
-                          data-pending={cell.pending}
-                          data-detail={`${cell.labelDate} — ${cell.total === 0 ? 'Belum ada antrean' : `${cell.success} Success • ${cell.failed} Failed • ${cell.pending} Pending`}`}
-                          aria-label={ariaText}
-                        />
-                      );
-                    })}
-                  </div>
-                ))}
-              </div>
+            <div class="weeks-grid">
+              {weeks.map((week) => (
+                <div class="week-col">
+                  {week.map((cell) => {
+                    if (cell.state === 'future') {
+                      return <span class="cell cell--future" aria-hidden="true" />;
+                    }
+                    const ariaText = `${cell.labelDate}: ${cell.success} success, ${cell.failed} failed, ${cell.pending} pending`;
+                    return (
+                      <button
+                        type="button"
+                        class={`cell cell--${cell.state}`}
+                        data-state={cell.state}
+                        data-success={cell.success}
+                        data-failed={cell.failed}
+                        data-pending={cell.pending}
+                        data-detail={`${cell.labelDate} — ${cell.total === 0 ? 'Kosong' : `${cell.success} Success · ${cell.failed} Failed · ${cell.pending} Pending`}`}
+                        aria-label={ariaText}
+                      />
+                    );
+                  })}
+                </div>
+              ))}
             </div>
           </div>
         </div>
-
-        <aside class="board-summary" aria-label="Ringkasan proporsi status">
-          <p class="summary-heading">Rasio Status Diproses ({allTotal} entri)</p>
-          <div class="ratio-bar" role="img" aria-label={`Proporsi status: ${totalSuccess} success, ${totalFailed} failed, ${totalPending} pending`}>
-            {pctSuccess > 0 && <span class="ratio-seg ratio-seg--success" style={`width: ${pctSuccess}%`} />}
-            {pctFailed > 0 && <span class="ratio-seg ratio-seg--failed" style={`width: ${pctFailed}%`} />}
-            {pctPending > 0 && <span class="ratio-seg ratio-seg--pending" style={`width: ${pctPending}%`} />}
-          </div>
-          <p class="summary-copy">
-            Ketuk atau arahkan kursor ke salah satu kotak di kiri buat lihat hitungan hari tersebut. Warna hijau-merah diagonal berarti di hari yang sama ada order yang lolos dan ada yang gagal.
-          </p>
-        </aside>
       </div>
 
       <div class="board-bottom">
-        <p class="cell-inspector" id="activity-inspector" aria-live="polite">
+        <p class="cell-inspector tabular" id="activity-inspector" aria-live="polite">
           {defaultInspectorText}
         </p>
 
-        <div class="legend" aria-label="Keterangan warna kotak">
+        <div class="legend" aria-label="Legenda status">
           <span class="legend-item"><i class="swatch swatch--success"></i> Success</span>
           <span class="legend-item"><i class="swatch swatch--failed"></i> Failed</span>
           <span class="legend-item"><i class="swatch swatch--pending"></i> Pending</span>
           <span class="legend-item"><i class="swatch swatch--idle"></i> Kosong</span>
         </div>
       </div>
-
-      <p class="privacy-note">
-        Update snapshot: <strong class="tabular">{updatedDisplay}</strong> • {SITE.activitySection.privacyNote}
-      </p>
     </div>
   </div>
 </section>
@@ -262,25 +224,25 @@ const defaultInspectorText = `${updatedDisplay} — Total ${totalSuccess} lolos,
   .board {
     background: var(--surface-mist);
     border: 1px solid var(--line);
-    border-radius: var(--r-lg);
-    padding: 1.15rem;
+    border-radius: var(--r-md);
+    padding: 1.1rem;
   }
 
   @media (min-width: 768px) {
     .board {
-      padding: 1.75rem;
+      padding: 1.65rem;
     }
   }
 
   .board-top {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
-    padding-bottom: 1.15rem;
+    gap: 0.85rem;
+    padding-bottom: 1rem;
     border-bottom: 1px solid var(--line);
   }
 
-  @media (min-width: 860px) {
+  @media (min-width: 768px) {
     .board-top {
       flex-direction: row;
       align-items: center;
@@ -288,59 +250,25 @@ const defaultInspectorText = `${updatedDisplay} — Total ${totalSuccess} lolos,
     }
   }
 
-  .rate-block {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-  }
-
   .rate-main {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.6rem;
+    gap: 0.65rem;
   }
 
   .rate-num {
     font-family: var(--font-display);
-    font-size: clamp(1.85rem, 4vw, 2.5rem);
+    font-size: clamp(1.75rem, 3.8vw, 2.3rem);
     font-weight: 700;
     line-height: 1;
     color: var(--ink);
   }
 
-  .rate-label {
-    font-size: 0.92rem;
+  .rate-meta {
+    font-size: 0.9rem;
     font-weight: 600;
     color: var(--ink-muted);
-  }
-
-  .rate-counts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.45rem;
-  }
-
-  .count-pill {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    font-weight: 600;
-    padding: 0.25rem 0.6rem;
-    border-radius: var(--r-sm);
-    background: #ffffff;
-    border: 1px solid var(--line);
-    color: var(--ink);
-  }
-
-  .count-pill--success {
-    border-left: 4px solid var(--status-success);
-  }
-
-  .count-pill--failed {
-    border-left: 4px solid var(--status-failed);
-  }
-
-  .count-pill--pending {
-    border-left: 4px solid var(--status-pending);
   }
 
   .filter-group {
@@ -350,8 +278,8 @@ const defaultInspectorText = `${updatedDisplay} — Total ${totalSuccess} lolos,
   }
 
   .filter-btn {
-    min-height: 38px;
-    padding: 0.35rem 0.8rem;
+    min-height: 36px;
+    padding: 0.3rem 0.75rem;
     border: 1px solid var(--line-strong);
     border-radius: var(--r-sm);
     background: #ffffff;
@@ -368,24 +296,10 @@ const defaultInspectorText = `${updatedDisplay} — Total ${totalSuccess} lolos,
     border-color: var(--ink);
   }
 
-  .board-body {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 1.25rem;
-    margin-block: 1.25rem 1rem;
-    align-items: center;
-  }
-
-  @media (min-width: 900px) {
-    .board-body {
-      grid-template-columns: auto 1fr;
-      gap: 2.25rem;
-    }
-  }
-
   .grid-scroll {
+    margin-block: 1.15rem 1rem;
     overflow-x: auto;
-    padding-bottom: 0.35rem;
+    padding-bottom: 0.25rem;
   }
 
   .calendar-frame {
@@ -403,7 +317,6 @@ const defaultInspectorText = `${updatedDisplay} — Total ${totalSuccess} lolos,
     font-size: 0.7rem;
     color: var(--ink-muted);
     align-items: center;
-    padding-bottom: 1px;
   }
 
   .weeks-wrap {
@@ -422,10 +335,6 @@ const defaultInspectorText = `${updatedDisplay} — Total ${totalSuccess} lolos,
     color: var(--ink-muted);
   }
 
-  .month-label {
-    white-space: nowrap;
-  }
-
   .weeks-grid {
     display: flex;
     gap: 4px;
@@ -439,20 +348,20 @@ const defaultInspectorText = `${updatedDisplay} — Total ${totalSuccess} lolos,
 
   @media (min-width: 768px) {
     .day-axis {
-      grid-template-rows: repeat(7, 22px);
+      grid-template-rows: repeat(7, 24px);
       gap: 6px;
-      font-size: 0.74rem;
+      font-size: 0.75rem;
     }
     .month-row {
-      grid-auto-columns: 22px;
+      grid-auto-columns: 24px;
       gap: 6px;
-      font-size: 0.74rem;
+      font-size: 0.75rem;
     }
     .weeks-grid {
       gap: 6px;
     }
     .week-col {
-      grid-template-rows: repeat(7, 22px);
+      grid-template-rows: repeat(7, 24px);
       gap: 6px;
     }
   }
@@ -469,8 +378,8 @@ const defaultInspectorText = `${updatedDisplay} — Total ${totalSuccess} lolos,
 
   @media (min-width: 768px) {
     .cell {
-      width: 22px;
-      height: 22px;
+      width: 24px;
+      height: 24px;
     }
   }
 
@@ -481,7 +390,7 @@ const defaultInspectorText = `${updatedDisplay} — Total ${totalSuccess} lolos,
 
   button.cell:hover,
   button.cell:focus-visible {
-    transform: scale(1.16);
+    transform: scale(1.15);
     border-color: var(--ink);
   }
 
@@ -513,46 +422,6 @@ const defaultInspectorText = `${updatedDisplay} — Total ${totalSuccess} lolos,
     opacity: 0.2;
   }
 
-  .board-summary {
-    background: #ffffff;
-    border: 1px solid var(--line);
-    border-radius: var(--r-md);
-    padding: 1rem 1.15rem;
-  }
-
-  .summary-heading {
-    margin: 0 0 0.65rem;
-    font-family: var(--font-mono);
-    font-size: 0.82rem;
-    font-weight: 700;
-    color: var(--ink);
-  }
-
-  .ratio-bar {
-    display: flex;
-    height: 12px;
-    border-radius: var(--r-pill);
-    overflow: hidden;
-    background: var(--status-idle);
-    margin-bottom: 0.75rem;
-  }
-
-  .ratio-seg--success {
-    background: var(--status-success);
-  }
-  .ratio-seg--failed {
-    background: var(--status-failed);
-  }
-  .ratio-seg--pending {
-    background: var(--status-pending);
-  }
-
-  .summary-copy {
-    margin: 0;
-    font-size: 0.86rem;
-    color: var(--ink-muted);
-  }
-
   .board-bottom {
     display: flex;
     flex-direction: column;
@@ -575,10 +444,6 @@ const defaultInspectorText = `${updatedDisplay} — Total ${totalSuccess} lolos,
     font-size: 0.82rem;
     font-weight: 600;
     color: var(--ink);
-    background: #ffffff;
-    border: 1px solid var(--line);
-    border-radius: var(--r-sm);
-    padding: 0.45rem 0.75rem;
   }
 
   .legend {
@@ -615,11 +480,5 @@ const defaultInspectorText = `${updatedDisplay} — Total ${totalSuccess} lolos,
   }
   .swatch--idle {
     background: var(--status-idle);
-  }
-
-  .privacy-note {
-    margin: 0.75rem 0 0;
-    font-size: 0.82rem;
-    color: var(--ink-muted);
   }
 </style>
