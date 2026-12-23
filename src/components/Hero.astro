@@ -1,0 +1,305 @@
+---
+import { SITE } from '../data/site';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <!-- Serene daytime sky, drifting cloud silhouettes, and green horizon meadow matching user mood reference -->
+  <div class="hero-backdrop" aria-hidden="true">
+    <svg class="clouds clouds--left" viewBox="0 0 320 140" fill="none">
+      <path d="M24 112C10 112 0 102 0 88C0 75 10 64 24 64C29 44 48 30 70 30C92 30 110 43 117 61C124 54 134 50 146 50C170 50 190 69 191 93H24V112Z" fill="#FFFFFF" fill-opacity="0.72"/>
+      <path d="M168 122C158 122 150 114 150 104C150 95 157 88 166 87C172 72 187 62 205 62C225 62 242 75 247 93C252 90 258 88 264 88C281 88 295 102 296 119L168 122Z" fill="#F2F8FC" fill-opacity="0.78"/>
+    </svg>
+    <svg class="clouds clouds--right" viewBox="0 0 340 160" fill="none">
+      <path d="M36 130C16 130 2 115 2 96C2 79 14 65 30 62C38 35 64 16 95 16C129 16 157 38 165 69C174 62 186 58 199 58C228 58 252 80 255 109H36V130Z" fill="#FFFFFF" fill-opacity="0.78"/>
+      <path d="M204 138C190 138 179 127 179 113C179 100 189 89 202 88C210 68 230 55 253 55C279 55 301 73 306 97C314 94 322 95 329 99C336 104 340 112 340 121V138H204Z" fill="#EAF4FA" fill-opacity="0.75"/>
+    </svg>
+    <svg class="meadow-horizon" viewBox="0 0 1440 210" preserveAspectRatio="none" fill="none">
+      <path d="M0 142C240 104 490 98 760 126C1010 152 1230 124 1440 106V210H0V142Z" fill="#78A7C8" fill-opacity="0.5"/>
+      <path d="M0 152C185 112 385 108 615 138C865 170 1140 132 1440 148V210H0V152Z" fill="#7EC87A"/>
+      <path d="M0 168C290 136 560 156 840 174C1090 190 1280 160 1440 168V210H0V168Z" fill="#63B266"/>
+      <path d="M0 184C360 168 740 188 1440 176V210H0V184Z" fill="#F9FCFE"/>
+      <!-- Subtle horizon utility pole silhouette echoing nostalgic afternoon anime vista -->
+      <g stroke="#4E758E" stroke-opacity="0.55" stroke-width="2" stroke-linecap="round">
+        <line x1="1296" y1="86" x2="1296" y2="152"/>
+        <line x1="1282" y1="98" x2="1310" y2="98"/>
+        <line x1="1286" y1="110" x2="1306" y2="110"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <p class="hero-kicker">{SITE.hero.kicker}</p>
+      <h1 id="hero-title">{SITE.hero.title}</h1>
+      <p class="hero-sub">{SITE.hero.subtitle}</p>
+
+      <div class="hero-actions">
+        <a class="btn btn--primary" href={SITE.botUrl} target="_blank" rel="noopener noreferrer">
+          {SITE.hero.primaryCta}
+        </a>
+        <a class="btn btn--ghost" href="#cara-pesan">
+          {SITE.hero.secondaryCta}
+        </a>
+      </div>
+
+      <ul class="hero-facts" aria-label="Ringkasan layanan">
+        {SITE.hero.quickFacts.map((fact) => (
+          <li>{fact}</li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="hero-stage">
+      <figure class="mascot-card">
+        <figcaption class="speech-bubble">
+          <span>{SITE.hero.bubble}</span>
+        </figcaption>
+        <img
+          src={`${base}mascot.png`}
+          alt="Maskot Kogane Store — makhluk bersayap putih ceria mengawal verifikasi"
+          width="340"
+          height="340"
+          class="hero-mascot"
+          fetchpriority="high"
+        />
+      </figure>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding-top: 1.15rem;
+    padding-bottom: 3.75rem;
+    background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 56%, var(--sky-horizon) 88%, var(--ground-cloud) 100%);
+  }
+
+  @media (min-width: 768px) {
+    .hero {
+      padding-top: 3.5rem;
+      padding-bottom: 5.75rem;
+    }
+  }
+
+  .hero-backdrop {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .clouds {
+    position: absolute;
+    height: auto;
+  }
+
+  .clouds--left {
+    top: 0.75rem;
+    left: -2.5rem;
+    width: 240px;
+  }
+
+  .clouds--right {
+    top: 2.5rem;
+    right: -2rem;
+    width: 260px;
+  }
+
+  @media (min-width: 860px) {
+    .clouds--left {
+      width: 340px;
+      left: 2%;
+    }
+    .clouds--right {
+      width: 380px;
+      right: 4%;
+    }
+  }
+
+  .meadow-horizon {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 110px;
+  }
+
+  @media (min-width: 768px) {
+    .meadow-horizon {
+      height: 165px;
+    }
+  }
+
+  .hero-grid {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.15rem;
+    align-items: center;
+  }
+
+  @media (min-width: 860px) {
+    .hero-grid {
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 3rem;
+    }
+  }
+
+  .hero-stage {
+    order: -1;
+    display: flex;
+    justify-content: center;
+  }
+
+  @media (min-width: 860px) {
+    .hero-stage {
+      order: 0;
+      justify-content: flex-end;
+    }
+  }
+
+  .mascot-card {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    max-width: 260px;
+  }
+
+  @media (min-width: 860px) {
+    .mascot-card {
+      max-width: 350px;
+    }
+  }
+
+  .speech-bubble {
+    position: relative;
+    background: rgba(255, 255, 255, 0.94);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    border-radius: var(--r-md);
+    padding: 0.65rem 0.9rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: center;
+    box-shadow: 0 6px 0 rgba(23, 34, 43, 0.12);
+  }
+
+  .speech-bubble::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -9px;
+    width: 14px;
+    height: 14px;
+    background: rgba(255, 255, 255, 0.94);
+    border-right: 2px solid var(--ink);
+    border-bottom: 2px solid var(--ink);
+    transform: translateX(-50%) rotate(45deg);
+  }
+
+  .hero-mascot {
+    width: 148px;
+    height: auto;
+    filter: drop-shadow(0 16px 24px rgba(23, 34, 43, 0.16));
+  }
+
+  @media (min-width: 860px) {
+    .hero-mascot {
+      width: 290px;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-mascot {
+      animation: float-breeze 4.8s var(--ease-calm) infinite alternate;
+    }
+    .clouds--left {
+      animation: drift-cloud 16s ease-in-out infinite alternate;
+    }
+    .clouds--right {
+      animation: drift-cloud 20s ease-in-out infinite alternate-reverse;
+    }
+  }
+
+  @keyframes float-breeze {
+    from {
+      transform: translateY(0px);
+    }
+    to {
+      transform: translateY(-9px);
+    }
+  }
+
+  @keyframes drift-cloud {
+    from {
+      transform: translateX(-8px);
+    }
+    to {
+      transform: translateX(12px);
+    }
+  }
+
+  .hero-kicker {
+    display: inline-block;
+    margin: 0 0 0.7rem;
+    padding: 0.25rem 0.7rem;
+    border-radius: var(--r-sm);
+    background: rgba(255, 255, 255, 0.75);
+    border: 1px solid rgba(23, 34, 43, 0.14);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+
+  .hero-sub {
+    max-width: 58ch;
+    color: var(--ink);
+    font-size: 1.03rem;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-block: 1.35rem 1.25rem;
+  }
+
+  @media (min-width: 520px) {
+    .hero-actions {
+      flex-direction: row;
+      flex-wrap: wrap;
+    }
+  }
+
+  .hero-facts {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .hero-facts li {
+    position: relative;
+    padding-left: 1.2rem;
+  }
+
+  .hero-facts li::before {
+    content: "•";
+    position: absolute;
+    left: 0.15rem;
+    color: var(--accent);
+    font-weight: 800;
+  }
+</style>

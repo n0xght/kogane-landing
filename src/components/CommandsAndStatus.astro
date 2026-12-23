@@ -1,0 +1,171 @@
+---
+import { SITE } from '../data/site';
+---
+
+<section id="panduan-bot" class="section section--mist" aria-labelledby="cmd-title">
+  <div class="container">
+    <div class="section-head">
+      <span class="section-kicker">{SITE.commandsSection.kicker}</span>
+      <h2 id="cmd-title">{SITE.commandsSection.title}</h2>
+      <p>{SITE.commandsSection.lead}</p>
+    </div>
+
+    <div class="split-board">
+      <div class="panel">
+        <h3>Arti Status Order</h3>
+        <ul class="status-list">
+          {SITE.commandsSection.statuses.map((st) => (
+            <li class="status-row">
+              <span class={`badge badge--${st.tone}`}>
+                <i class="dot" aria-hidden="true"></i>
+                <code>{st.code}</code>
+              </span>
+              <p>{st.desc}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="panel">
+        <h3>Perintah di {SITE.botHandle}</h3>
+        <ul class="cmd-list">
+          {SITE.commandsSection.commands.map((item) => (
+            <li class="cmd-row">
+              <code class="cmd-name">{item.cmd}</code>
+              <span class="cmd-desc">{item.desc}</span>
+            </li>
+          ))}
+        </ul>
+
+        <div class="panel-cta">
+          <a class="btn btn--primary" href={SITE.botUrl} target="_blank" rel="noopener noreferrer">
+            Coba Perintah di Bot
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .split-board {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 860px) {
+    .split-board {
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+  }
+
+  .panel {
+    background: var(--ground-cloud);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    padding: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .panel {
+      padding: 1.65rem;
+    }
+  }
+
+  .panel h3 {
+    margin-bottom: 1rem;
+    padding-bottom: 0.7rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .status-list,
+  .cmd-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .status-row {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3rem;
+  }
+
+  .status-row p {
+    margin: 0;
+    font-size: 0.91rem;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .badge--success .dot {
+    background: var(--status-success);
+  }
+  .badge--failed .dot {
+    background: var(--status-failed);
+  }
+  .badge--neutral .dot {
+    background: var(--status-pending);
+  }
+
+  .cmd-row {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3rem;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px dashed var(--line);
+  }
+
+  .cmd-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .cmd-name {
+    flex-shrink: 0;
+    font-weight: 700;
+    background: var(--surface-meadow);
+    color: var(--accent);
+  }
+
+  .cmd-desc {
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+    text-align: left;
+  }
+
+  @media (min-width: 520px) {
+    .cmd-row {
+      flex-direction: row;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .cmd-desc {
+      text-align: right;
+    }
+  }
+
+  .panel-cta {
+    margin-top: 1.35rem;
+  }
+</style>

@@ -1,0 +1,24 @@
+{
+  "name": "kogane-landing",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Landing page resmi Kogane Store — layanan bantu verifikasi status mahasiswa untuk Google AI Student.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.0",
+    "@fontsource-variable/bricolage-grotesque": "^5.2.5",
+    "@fontsource-variable/jetbrains-mono": "^5.2.5",
+    "@fontsource-variable/plus-jakarta-sans": "^5.2.5",
+    "astro": "^5.17.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.6",
+    "typescript": "^5.8.2"
+  }
+}

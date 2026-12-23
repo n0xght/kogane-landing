@@ -1,0 +1,45 @@
+:root {
+  /* Palette: Daytime Sky & Meadow */
+  --sky-top: #7ac0e8;
+  --sky-mid: #b6def3;
+  --sky-horizon: #dff0fa;
+  --ground-cloud: #f9fcfe;
+  --surface-mist: #ebf3f8;
+  --surface-meadow: #e7f3ea;
+  --surface-warn: #fdf0ee;
+
+  --ink: #17222b;
+  --ink-muted: #465a69;
+  --ink-on-dark: #f9fcfe;
+  --line: rgba(23, 34, 43, 0.12);
+  --line-strong: rgba(23, 34, 43, 0.22);
+
+  /* Actions (no honey/gold) */
+  --accent: #287246;
+  --accent-hover: #1e5936;
+  --accent-ink: #ffffff;
+  --accent-sky: #1c6ca3;
+
+  /* GitHub-style status colors */
+  --status-success: #2e8b57;
+  --status-success-soft: #67b887;
+  --status-failed: #d64545;
+  --status-pending: #93a1ad;
+  --status-idle: #e3edf3;
+
+  /* Typography */
+  --font-display: 'Bricolage Grotesque Variable', 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  --font-body: 'Plus Jakarta Sans Variable', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+  /* Radius & spacing scale (4/8px grid) */
+  --r-sm: 6px;
+  --r-md: 12px;
+  --r-lg: 18px;
+  --r-pill: 999px;
+
+  --container-max: 1120px;
+  --prose-max: 66ch;
+
+  --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
+}

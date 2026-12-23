@@ -1,0 +1,222 @@
+---
+import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource-variable/plus-jakarta-sans';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import { SITE } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = `${SITE.name} — Bantu Verifikasi Google AI Student Tanpa Drama`,
+  description = SITE.tagline,
+} = Astro.props;
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const canonical = new URL(Astro.url.pathname, Astro.site ?? SITE.url).href;
+const ogImage = new URL(`${base}og-cover.png`, Astro.site ?? SITE.url).href;
+const mascotSrc = `${base}mascot.png`;
+const faviconHref = `${base}favicon.svg`;
+const sitemapHref = `${base}sitemap-index.xml`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: SITE.name,
+  description,
+  url: canonical,
+  areaServed: 'ID',
+  serviceType: 'Bantuan verifikasi status mahasiswa',
+  offers: {
+    '@type': 'Offer',
+    price: '25000',
+    priceCurrency: 'IDR',
+  },
+};
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#7AC0E8" />
+    <link rel="icon" href={faviconHref} type="image/svg+xml" />
+    <link rel="sitemap" href={sitemapHref} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Loncat ke konten</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href={base}>
+          <img src={mascotSrc} alt="" width="34" height="34" class="brand-mark" />
+          <span>{SITE.name}</span>
+        </a>
+
+        <nav class="header-nav" aria-label="Navigasi utama">
+          {SITE.navLinks.map((link) => (
+            <a class="nav-link" href={link.href}>{link.label}</a>
+          ))}
+        </nav>
+
+        <a class="btn btn--primary header-cta" href={SITE.botUrl} target="_blank" rel="noopener noreferrer">
+          Chat Bot
+        </a>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <img src={mascotSrc} alt="Maskot Kogane Store" width="76" height="76" class="footer-mascot" loading="lazy" />
+          <div>
+            <h2>{SITE.footer.title}</h2>
+            <p class="footer-note">{SITE.footer.note}</p>
+          </div>
+        </div>
+        <a class="btn btn--primary" href={SITE.botUrl} target="_blank" rel="noopener noreferrer">
+          {SITE.footer.cta}
+        </a>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(249, 252, 254, 0.9);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 62px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .brand-mark {
+    border-radius: 50%;
+    background: var(--sky-mid);
+    object-fit: cover;
+  }
+
+  .header-nav {
+    display: none;
+  }
+
+  .header-cta {
+    min-height: 40px;
+    padding: 0.45rem 0.95rem;
+    font-size: 0.88rem;
+  }
+
+  @media (min-width: 860px) {
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: 1.35rem;
+    }
+
+    .nav-link {
+      color: var(--ink-muted);
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 0.4rem 0.2rem;
+      transition: color 160ms var(--ease-calm);
+    }
+
+    .nav-link:hover {
+      color: var(--ink);
+    }
+
+    .header-cta {
+      min-height: 42px;
+      padding: 0.55rem 1.1rem;
+    }
+  }
+
+  .site-footer {
+    position: relative;
+    overflow: hidden;
+    padding-block: 3.5rem;
+    background: linear-gradient(180deg, #dff0fa 0%, #c6e6d5 100%);
+    border-top: 1px solid var(--line);
+  }
+
+  .footer-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.5rem;
+  }
+
+  .footer-brand {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    max-width: 60ch;
+  }
+
+  .footer-mascot {
+    flex-shrink: 0;
+    filter: drop-shadow(0 8px 14px rgba(23, 34, 43, 0.14));
+  }
+
+  .footer-brand h2 {
+    font-size: clamp(1.3rem, 3vw, 1.75rem);
+    margin-bottom: 0.35rem;
+  }
+
+  .footer-note {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+  }
+
+  @media (min-width: 768px) {
+    .footer-inner {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+</style>

@@ -1,0 +1,45 @@
+---
+import { SITE } from '../data/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+
+<BaseLayout title={`Halaman Tidak Ditemukan — ${SITE.name}`}>
+  <section class="section not-found">
+    <div class="container nf-box">
+      <img src={`${base}mascot.png`} alt="Maskot Kogane Store tersasar di awan" width="160" height="160" />
+      <p class="section-kicker">404 • Kesasar di Awan</p>
+      <h1>Waduh, alamat halaman ini nggak ada di peta.</h1>
+      <p>Kogane nggak nemu jalur yang kamu buka. Balik ke beranda buat baca panduan atau langsung meluncur ke bot.</p>
+      <div class="nf-actions">
+        <a class="btn btn--primary" href={base}>Kembali ke Beranda</a>
+        <a class="btn btn--ghost" href={SITE.botUrl} target="_blank" rel="noopener noreferrer">
+          Buka {SITE.botHandle}
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    min-height: 68vh;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(180deg, var(--sky-mid) 0%, var(--ground-cloud) 100%);
+  }
+
+  .nf-box {
+    max-width: 560px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .nf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+</style>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://n0xght.github.io/kogane-landing/sitemap-index.xml

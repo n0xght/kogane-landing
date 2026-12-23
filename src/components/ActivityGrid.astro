@@ -1,0 +1,625 @@
+---
+import activity from '../data/activity.json';
+import { SITE } from '../data/site';
+
+interface DayEntry {
+  date: string;
+  success: number;
+  failed: number;
+  pending: number;
+}
+
+const totalWeeks = 12;
+const endDate = new Date(`${activity.updatedAt}T00:00:00Z`);
+const dayMap = new Map<string, DayEntry>();
+for (const entry of activity.days as DayEntry[]) {
+  dayMap.set(entry.date, entry);
+}
+
+// Align columns to real Mon (0) -> Sun (6) calendar rows
+const endDow = (endDate.getUTCDay() + 6) % 7;
+const currentWeekMonday = new Date(endDate);
+currentWeekMonday.setUTCDate(endDate.getUTCDate() - endDow);
+
+const startDate = new Date(currentWeekMonday);
+startDate.setUTCDate(currentWeekMonday.getUTCDate() - (totalWeeks - 1) * 7);
+
+const monthsShort = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const daysShort = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+
+const formatDateId = (iso: string, dowIndex: number) => {
+  const [y, m, d] = iso.split('-').map(Number);
+  return `${daysShort[dowIndex]}, ${d} ${monthsShort[(m || 1) - 1]} ${y}`;
+};
+
+type CellState = 'idle' | 'success' | 'failed' | 'pending' | 'mixed' | 'future';
+
+interface GridCell {
+  iso: string;
+  labelDate: string;
+  success: number;
+  failed: number;
+  pending: number;
+  total: number;
+  state: CellState;
+  monthTag: string;
+}
+
+const cells: GridCell[] = [];
+const totalCells = totalWeeks * 7;
+for (let i = 0; i < totalCells; i++) {
+  const d = new Date(startDate);
+  d.setUTCDate(startDate.getUTCDate() + i);
+  const iso = d.toISOString().slice(0, 10);
+  const dow = i % 7;
+  const isFuture = d.getTime() > endDate.getTime();
+  const rec = dayMap.get(iso);
+  const success = rec?.success ?? 0;
+  const failed = rec?.failed ?? 0;
+  const pending = rec?.pending ?? 0;
+  const total = success + failed + pending;
+
+  let state: CellState = isFuture ? 'future' : 'idle';
+  if (!isFuture && total > 0) {
+    if (pending > 0 && success === 0 && failed === 0) {
+      state = 'pending';
+    } else if (success > 0 && failed > 0) {
+      state = 'mixed';
+    } else if (success > 0) {
+      state = 'success';
+    } else if (failed > 0) {
+      state = 'failed';
+    } else {
+      state = 'pending';
+    }
+  }
+
+  cells.push({
+    iso,
+    labelDate: formatDateId(iso, dow),
+    success,
+    failed,
+    pending,
+    total,
+    state,
+    monthTag: dow === 0 ? monthsShort[d.getUTCMonth()] : '',
+  });
+}
+
+const weeks: GridCell[][] = Array.from({ length: totalWeeks }, (_, w) =>
+  cells.slice(w * 7, w * 7 + 7)
+);
+
+const totalSuccess = activity.summary.success ?? 0;
+const totalFailed = activity.summary.failed ?? 0;
+const totalPending = activity.summary.pending ?? 0;
+const finishedTotal = totalSuccess + totalFailed;
+const allTotal = finishedTotal + totalPending;
+const successRate = finishedTotal > 0 ? Math.round((totalSuccess / finishedTotal) * 100) : 0;
+
+const pctSuccess = allTotal > 0 ? (totalSuccess / allTotal) * 100 : 0;
+const pctFailed = allTotal > 0 ? (totalFailed / allTotal) * 100 : 0;
+const pctPending = allTotal > 0 ? (totalPending / allTotal) * 100 : 0;
+
+const updatedDisplay = formatDateId(activity.updatedAt, endDow);
+const defaultInspectorText = `${updatedDisplay} — Total ${totalSuccess} lolos, ${totalFailed} gagal, ${totalPending} antre.`;
+---
+
+<section id="status-bot" class="section" aria-labelledby="activity-title">
+  <div class="container">
+    <div class="section-head">
+      <span class="section-kicker">{SITE.activitySection.kicker}</span>
+      <h2 id="activity-title">{SITE.activitySection.title}</h2>
+      <p>{SITE.activitySection.lead}</p>
+    </div>
+
+    <div class="board">
+      <div class="board-top">
+        <div class="rate-block">
+          <div class="rate-main">
+            <span class="rate-num tabular">{finishedTotal > 0 ? `${successRate}%` : '—'}</span>
+            <span class="rate-label">Success Rate</span>
+          </div>
+          <div class="rate-counts tabular">
+            <span class="count-pill count-pill--success">Hijau: {totalSuccess} Success</span>
+            <span class="count-pill count-pill--failed">Merah: {totalFailed} Failed</span>
+            <span class="count-pill count-pill--pending">Abu: {totalPending} Pending</span>
+          </div>
+        </div>
+
+        <div class="filter-group" role="group" aria-label="Filter status papan aktivitas">
+          <button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">Semua</button>
+          <button type="button" class="filter-btn" data-filter="success" aria-pressed="false">Success</button>
+          <button type="button" class="filter-btn" data-filter="failed" aria-pressed="false">Failed</button>
+          <button type="button" class="filter-btn" data-filter="pending" aria-pressed="false">Pending</button>
+        </div>
+      </div>
+
+      <div class="board-body">
+        <div class="grid-scroll" tabindex="0" aria-label="Grafik kalender aktivitas 12 minggu">
+          <div class="calendar-frame">
+            <div class="day-axis" aria-hidden="true">
+              <span>Sen</span>
+              <span></span>
+              <span>Rab</span>
+              <span></span>
+              <span>Jum</span>
+              <span></span>
+              <span>Min</span>
+            </div>
+
+            <div class="weeks-wrap">
+              <div class="month-row" aria-hidden="true">
+                {weeks.map((week, idx) => {
+                  const prevMonth = idx > 0 ? weeks[idx - 1][0]?.monthTag : '';
+                  const current = week[0]?.monthTag ?? '';
+                  const show = idx === 0 || current !== prevMonth;
+                  return <span class="month-label">{show ? current : ''}</span>;
+                })}
+              </div>
+
+              <div class="weeks-grid">
+                {weeks.map((week) => (
+                  <div class="week-col">
+                    {week.map((cell) => {
+                      if (cell.state === 'future') {
+                        return <span class="cell cell--future" aria-hidden="true" />;
+                      }
+                      const ariaText = `${cell.labelDate}: ${cell.success} success, ${cell.failed} failed, ${cell.pending} pending`;
+                      return (
+                        <button
+                          type="button"
+                          class={`cell cell--${cell.state}`}
+                          data-state={cell.state}
+                          data-success={cell.success}
+                          data-failed={cell.failed}
+                          data-pending={cell.pending}
+                          data-detail={`${cell.labelDate} — ${cell.total === 0 ? 'Belum ada antrean' : `${cell.success} Success • ${cell.failed} Failed • ${cell.pending} Pending`}`}
+                          aria-label={ariaText}
+                        />
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="board-summary" aria-label="Ringkasan proporsi status">
+          <p class="summary-heading">Rasio Status Diproses ({allTotal} entri)</p>
+          <div class="ratio-bar" role="img" aria-label={`Proporsi status: ${totalSuccess} success, ${totalFailed} failed, ${totalPending} pending`}>
+            {pctSuccess > 0 && <span class="ratio-seg ratio-seg--success" style={`width: ${pctSuccess}%`} />}
+            {pctFailed > 0 && <span class="ratio-seg ratio-seg--failed" style={`width: ${pctFailed}%`} />}
+            {pctPending > 0 && <span class="ratio-seg ratio-seg--pending" style={`width: ${pctPending}%`} />}
+          </div>
+          <p class="summary-copy">
+            Ketuk atau arahkan kursor ke salah satu kotak di kiri buat lihat hitungan hari tersebut. Warna hijau-merah diagonal berarti di hari yang sama ada order yang lolos dan ada yang gagal.
+          </p>
+        </aside>
+      </div>
+
+      <div class="board-bottom">
+        <p class="cell-inspector" id="activity-inspector" aria-live="polite">
+          {defaultInspectorText}
+        </p>
+
+        <div class="legend" aria-label="Keterangan warna kotak">
+          <span class="legend-item"><i class="swatch swatch--success"></i> Success</span>
+          <span class="legend-item"><i class="swatch swatch--failed"></i> Failed</span>
+          <span class="legend-item"><i class="swatch swatch--pending"></i> Pending</span>
+          <span class="legend-item"><i class="swatch swatch--idle"></i> Kosong</span>
+        </div>
+      </div>
+
+      <p class="privacy-note">
+        Update snapshot: <strong class="tabular">{updatedDisplay}</strong> • {SITE.activitySection.privacyNote}
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  const inspector = document.getElementById('activity-inspector');
+  const filterBtns = document.querySelectorAll<HTMLButtonElement>('.filter-btn');
+  const cells = document.querySelectorAll<HTMLButtonElement>('.weeks-grid button.cell');
+
+  cells.forEach((btn) => {
+    const showDetail = () => {
+      if (inspector && btn.dataset.detail) {
+        inspector.textContent = btn.dataset.detail;
+      }
+    };
+    btn.addEventListener('mouseenter', showDetail);
+    btn.addEventListener('focus', showDetail);
+    btn.addEventListener('click', showDetail);
+  });
+
+  filterBtns.forEach((fBtn) => {
+    fBtn.addEventListener('click', () => {
+      const target = fBtn.dataset.filter || 'all';
+      filterBtns.forEach((b) => {
+        const active = b === fBtn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+
+      cells.forEach((cell) => {
+        const s = Number(cell.dataset.success || 0);
+        const f = Number(cell.dataset.failed || 0);
+        const p = Number(cell.dataset.pending || 0);
+        let matches = true;
+        if (target === 'success') matches = s > 0;
+        if (target === 'failed') matches = f > 0;
+        if (target === 'pending') matches = p > 0;
+        cell.classList.toggle('is-dimmed', !matches && target !== 'all');
+      });
+    });
+  });
+</script>
+
+<style>
+  .board {
+    background: var(--surface-mist);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 1.15rem;
+  }
+
+  @media (min-width: 768px) {
+    .board {
+      padding: 1.75rem;
+    }
+  }
+
+  .board-top {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding-bottom: 1.15rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  @media (min-width: 860px) {
+    .board-top {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+
+  .rate-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .rate-main {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+  }
+
+  .rate-num {
+    font-family: var(--font-display);
+    font-size: clamp(1.85rem, 4vw, 2.5rem);
+    font-weight: 700;
+    line-height: 1;
+    color: var(--ink);
+  }
+
+  .rate-label {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+
+  .rate-counts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .count-pill {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.25rem 0.6rem;
+    border-radius: var(--r-sm);
+    background: #ffffff;
+    border: 1px solid var(--line);
+    color: var(--ink);
+  }
+
+  .count-pill--success {
+    border-left: 4px solid var(--status-success);
+  }
+
+  .count-pill--failed {
+    border-left: 4px solid var(--status-failed);
+  }
+
+  .count-pill--pending {
+    border-left: 4px solid var(--status-pending);
+  }
+
+  .filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .filter-btn {
+    min-height: 38px;
+    padding: 0.35rem 0.8rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-sm);
+    background: #ffffff;
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .filter-btn.is-active {
+    background: var(--ink);
+    color: var(--ink-on-dark);
+    border-color: var(--ink);
+  }
+
+  .board-body {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    margin-block: 1.25rem 1rem;
+    align-items: center;
+  }
+
+  @media (min-width: 900px) {
+    .board-body {
+      grid-template-columns: auto 1fr;
+      gap: 2.25rem;
+    }
+  }
+
+  .grid-scroll {
+    overflow-x: auto;
+    padding-bottom: 0.35rem;
+  }
+
+  .calendar-frame {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 0.5rem;
+    min-width: max-content;
+  }
+
+  .day-axis {
+    display: grid;
+    grid-template-rows: repeat(7, 17px);
+    gap: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--ink-muted);
+    align-items: center;
+    padding-bottom: 1px;
+  }
+
+  .weeks-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .month-row {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 17px;
+    gap: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--ink-muted);
+  }
+
+  .month-label {
+    white-space: nowrap;
+  }
+
+  .weeks-grid {
+    display: flex;
+    gap: 4px;
+  }
+
+  .week-col {
+    display: grid;
+    grid-template-rows: repeat(7, 17px);
+    gap: 4px;
+  }
+
+  @media (min-width: 768px) {
+    .day-axis {
+      grid-template-rows: repeat(7, 22px);
+      gap: 6px;
+      font-size: 0.74rem;
+    }
+    .month-row {
+      grid-auto-columns: 22px;
+      gap: 6px;
+      font-size: 0.74rem;
+    }
+    .weeks-grid {
+      gap: 6px;
+    }
+    .week-col {
+      grid-template-rows: repeat(7, 22px);
+      gap: 6px;
+    }
+  }
+
+  .cell {
+    width: 17px;
+    height: 17px;
+    padding: 0;
+    border-radius: 4px;
+    border: 1px solid rgba(23, 34, 43, 0.12);
+    cursor: pointer;
+    transition: transform 120ms var(--ease-calm), opacity 160ms var(--ease-calm);
+  }
+
+  @media (min-width: 768px) {
+    .cell {
+      width: 22px;
+      height: 22px;
+    }
+  }
+
+  .cell--future {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  button.cell:hover,
+  button.cell:focus-visible {
+    transform: scale(1.16);
+    border-color: var(--ink);
+  }
+
+  .cell--idle {
+    background: var(--status-idle);
+  }
+
+  .cell--success {
+    background: var(--status-success);
+    border-color: rgba(30, 89, 54, 0.45);
+  }
+
+  .cell--failed {
+    background: var(--status-failed);
+    border-color: rgba(168, 43, 43, 0.45);
+  }
+
+  .cell--pending {
+    background: var(--status-pending);
+    border-color: rgba(71, 91, 107, 0.4);
+  }
+
+  .cell--mixed {
+    background: linear-gradient(135deg, var(--status-success) 50%, var(--status-failed) 50%);
+    border-color: rgba(23, 34, 43, 0.35);
+  }
+
+  .cell.is-dimmed {
+    opacity: 0.2;
+  }
+
+  .board-summary {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    padding: 1rem 1.15rem;
+  }
+
+  .summary-heading {
+    margin: 0 0 0.65rem;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .ratio-bar {
+    display: flex;
+    height: 12px;
+    border-radius: var(--r-pill);
+    overflow: hidden;
+    background: var(--status-idle);
+    margin-bottom: 0.75rem;
+  }
+
+  .ratio-seg--success {
+    background: var(--status-success);
+  }
+  .ratio-seg--failed {
+    background: var(--status-failed);
+  }
+  .ratio-seg--pending {
+    background: var(--status-pending);
+  }
+
+  .summary-copy {
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--ink-muted);
+  }
+
+  .board-bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--line);
+  }
+
+  @media (min-width: 768px) {
+    .board-bottom {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+
+  .cell-inspector {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--ink);
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    padding: 0.45rem 0.75rem;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .swatch {
+    display: inline-block;
+    width: 13px;
+    height: 13px;
+    border-radius: 3px;
+    border: 1px solid rgba(23, 34, 43, 0.16);
+  }
+
+  .swatch--success {
+    background: var(--status-success);
+  }
+  .swatch--failed {
+    background: var(--status-failed);
+  }
+  .swatch--pending {
+    background: var(--status-pending);
+  }
+  .swatch--idle {
+    background: var(--status-idle);
+  }
+
+  .privacy-note {
+    margin: 0.75rem 0 0;
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+  }
+</style>
