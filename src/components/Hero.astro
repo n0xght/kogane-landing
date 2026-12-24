@@ -1,253 +1,80 @@
 ---
+import activity from '../data/activity.json';
+import { formatDateShortId } from '../data/format';
 import { SITE } from '../data/site';
+
+interface AttemptEntry {
+  date: string;
+  status: 'success' | 'failed' | 'pending' | string;
+}
+
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const attempts = (activity.attempts ?? []) as AttemptEntry[];
+const latestIndex = attempts.length;
+const latest = attempts.length > 0 ? attempts[attempts.length - 1] : null;
+const updatedLabel = formatDateShortId(activity.updatedAt);
+
+const badgeInfo =
+  latest?.status === 'success'
+    ? { label: 'Success', cls: 'kumo-badge--success' }
+    : latest?.status === 'failed'
+      ? { label: 'Failed', cls: 'kumo-badge--danger' }
+      : { label: 'Pending', cls: 'kumo-badge--pending' };
+
+const receiptSub = latest
+  ? `Antrean #${latestIndex} · ${formatDateShortId(latest.date)}`
+  : 'Belum ada antrean';
 ---
 
-<section class="hero" aria-labelledby="hero-title">
-  <div class="hero-backdrop" aria-hidden="true">
-    <svg class="clouds clouds--left" viewBox="0 0 320 140" fill="none">
-      <path d="M24 112C10 112 0 102 0 88C0 75 10 64 24 64C29 44 48 30 70 30C92 30 110 43 117 61C124 54 134 50 146 50C170 50 190 69 191 93H24V112Z" fill="#FFFFFF" fill-opacity="0.72"/>
-      <path d="M168 122C158 122 150 114 150 104C150 95 157 88 166 87C172 72 187 62 205 62C225 62 242 75 247 93C252 90 258 88 264 88C281 88 295 102 296 119L168 122Z" fill="#F2F8FC" fill-opacity="0.78"/>
-    </svg>
-    <svg class="clouds clouds--right" viewBox="0 0 340 160" fill="none">
-      <path d="M36 130C16 130 2 115 2 96C2 79 14 65 30 62C38 35 64 16 95 16C129 16 157 38 165 69C174 62 186 58 199 58C228 58 252 80 255 109H36V130Z" fill="#FFFFFF" fill-opacity="0.78"/>
-      <path d="M204 138C190 138 179 127 179 113C179 100 189 89 202 88C210 68 230 55 253 55C279 55 301 73 306 97C314 94 322 95 329 99C336 104 340 112 340 121V138H204Z" fill="#EAF4FA" fill-opacity="0.75"/>
-    </svg>
-    <svg class="meadow-horizon" viewBox="0 0 1440 210" preserveAspectRatio="none" fill="none">
-      <path d="M0 142C240 104 490 98 760 126C1010 152 1230 124 1440 106V210H0V142Z" fill="#78A7C8" fill-opacity="0.5"/>
-      <path d="M0 152C185 112 385 108 615 138C865 170 1140 132 1440 148V210H0V152Z" fill="#7EC87A"/>
-      <path d="M0 168C290 136 560 156 840 174C1090 190 1280 160 1440 168V210H0V168Z" fill="#63B266"/>
-      <path d="M0 184C360 168 740 188 1440 176V210H0V184Z" fill="#F9FCFE"/>
-      <g stroke="#4E758E" stroke-opacity="0.55" stroke-width="2" stroke-linecap="round">
-        <line x1="1296" y1="86" x2="1296" y2="152"/>
-        <line x1="1282" y1="98" x2="1310" y2="98"/>
-        <line x1="1286" y1="110" x2="1306" y2="110"/>
-      </g>
-    </svg>
-  </div>
+<div class="hero-wrap">
+  <section class="hero-panel" aria-labelledby="hero-title">
+    <div class="hero-grid">
+      <div>
+        <h1 id="hero-title">{SITE.hero.title}</h1>
+        <p class="hero-lead">{SITE.hero.lead}</p>
 
-  <div class="container hero-grid">
-    <div class="hero-copy">
-      <h1 id="hero-title">{SITE.hero.title}</h1>
-      <p class="hero-sub">{SITE.hero.subtitle}</p>
+        <div class="hero-actions">
+          <a class="btn btn--hero-pill" href={SITE.botUrl} target="_blank" rel="noopener noreferrer">
+            {SITE.hero.primaryCta}
+          </a>
+          <a class="btn btn--hero-ghost" href="#cara-pesan">
+            {SITE.hero.secondaryCta}
+          </a>
+        </div>
 
-      <div class="hero-actions">
-        <a class="btn btn--primary" href={SITE.botUrl} target="_blank" rel="noopener noreferrer">
-          {SITE.hero.primaryCta}
-        </a>
-        <a class="btn btn--ghost" href="#cara-pesan">
-          {SITE.hero.secondaryCta}
-        </a>
+        <p class="hero-meta">{SITE.hero.meta}</p>
       </div>
+
+      <aside class="receipt-panel" aria-label="Ringkasan verifikasi Kogane Store">
+        <div class="receipt-top">
+          <div>
+            <div class="receipt-title">{SITE.hero.receiptTitle}</div>
+            <div class="receipt-sub mono">{receiptSub}</div>
+          </div>
+          <img
+            src={`${base}mascot-icon.png`}
+            alt="Maskot Kogane Store"
+            width="56"
+            height="56"
+            class="receipt-mascot"
+            fetchpriority="high"
+          />
+        </div>
+
+        <ul class="receipt-rows">
+          {SITE.hero.rows.map((row) => (
+            <li class="receipt-row">
+              <span class="receipt-key">{row.key}</span>
+              <span class={`receipt-val${row.mono ? ' mono' : ''}`}>{row.val}</span>
+            </li>
+          ))}
+        </ul>
+
+        <div class="receipt-foot">
+          <span class="receipt-sub mono">Update {updatedLabel}</span>
+          <span class={`kumo-badge ${badgeInfo.cls}`}>{badgeInfo.label}</span>
+        </div>
+      </aside>
     </div>
-
-    <div class="hero-stage">
-      <figure class="mascot-card">
-        <figcaption class="speech-bubble">{SITE.hero.bubble}</figcaption>
-        <img
-          src={`${base}mascot.png`}
-          alt="Maskot Kogane Store"
-          width="320"
-          height="320"
-          class="hero-mascot"
-          fetchpriority="high"
-        />
-      </figure>
-    </div>
-  </div>
-</section>
-
-<style>
-  .hero {
-    position: relative;
-    overflow: hidden;
-    min-height: calc(100vh - 63px);
-    min-height: calc(100svh - 63px);
-    display: grid;
-    align-items: center;
-    padding-top: 1.25rem;
-    padding-bottom: 5.5rem;
-    background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 56%, var(--sky-horizon) 88%, var(--ground-cloud) 100%);
-  }
-
-  @media (min-width: 860px) {
-    .hero {
-      height: calc(100vh - 63px);
-      height: calc(100svh - 63px);
-      padding-top: 2rem;
-      padding-bottom: 7.5rem;
-    }
-  }
-
-  .hero-backdrop {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-  }
-
-  .clouds {
-    position: absolute;
-    height: auto;
-  }
-
-  .clouds--left {
-    top: 0.75rem;
-    left: -2.5rem;
-    width: 240px;
-  }
-
-  .clouds--right {
-    top: 2.5rem;
-    right: -2rem;
-    width: 260px;
-  }
-
-  @media (min-width: 860px) {
-    .clouds--left {
-      width: 340px;
-      left: 2%;
-    }
-    .clouds--right {
-      width: 380px;
-      right: 4%;
-    }
-  }
-
-  .meadow-horizon {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: 110px;
-  }
-
-  @media (min-width: 768px) {
-    .meadow-horizon {
-      height: 165px;
-    }
-  }
-
-  .hero-grid {
-    position: relative;
-    z-index: 2;
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 1.25rem;
-    align-items: center;
-  }
-
-  @media (min-width: 860px) {
-    .hero-grid {
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 3rem;
-    }
-  }
-
-  .hero-stage {
-    order: -1;
-    display: flex;
-    justify-content: center;
-  }
-
-  @media (min-width: 860px) {
-    .hero-stage {
-      order: 0;
-      justify-content: flex-end;
-    }
-  }
-
-  .mascot-card {
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.55rem;
-  }
-
-  .speech-bubble {
-    position: relative;
-    background: rgba(255, 255, 255, 0.95);
-    color: var(--ink);
-    border: 2px solid var(--ink);
-    border-radius: var(--r-md);
-    padding: 0.45rem 0.85rem;
-    font-size: 0.88rem;
-    font-weight: 700;
-    box-shadow: 0 5px 0 rgba(23, 34, 43, 0.12);
-  }
-
-  .speech-bubble::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    bottom: -8px;
-    width: 12px;
-    height: 12px;
-    background: rgba(255, 255, 255, 0.95);
-    border-right: 2px solid var(--ink);
-    border-bottom: 2px solid var(--ink);
-    transform: translateX(-50%) rotate(45deg);
-  }
-
-  .hero-mascot {
-    width: 160px;
-    height: auto;
-    filter: drop-shadow(0 16px 24px rgba(23, 34, 43, 0.16));
-  }
-
-  @media (min-width: 860px) {
-    .hero-mascot {
-      width: 280px;
-    }
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .hero-mascot {
-      animation: float-breeze 4.8s var(--ease-calm) infinite alternate;
-    }
-    .clouds--left {
-      animation: drift-cloud 16s ease-in-out infinite alternate;
-    }
-    .clouds--right {
-      animation: drift-cloud 20s ease-in-out infinite alternate-reverse;
-    }
-  }
-
-  @keyframes float-breeze {
-    from {
-      transform: translateY(0px);
-    }
-    to {
-      transform: translateY(-9px);
-    }
-  }
-
-  @keyframes drift-cloud {
-    from {
-      transform: translateX(-8px);
-    }
-    to {
-      transform: translateX(12px);
-    }
-  }
-
-  .hero-sub {
-    max-width: 48ch;
-    color: var(--ink);
-    font-size: 1.05rem;
-  }
-
-  .hero-actions {
-    display: flex;
-    flex-direction: column;
-    gap: 0.7rem;
-    margin-top: 1.25rem;
-  }
-
-  @media (min-width: 520px) {
-    .hero-actions {
-      flex-direction: row;
-      flex-wrap: wrap;
-    }
-  }
-</style>
+  </section>
+</div>

@@ -2,81 +2,21 @@
 import { SITE } from '../data/site';
 ---
 
-<section id="aturan-refund" class="section" aria-labelledby="rules-title">
-  <div class="container">
-    <div class="section-head">
-      <h2 id="rules-title">{SITE.rulesSection.title}</h2>
+<section id="aturan-refund" class="section section--soft" aria-labelledby="aturan-title">
+  <div class="section-inner split-grid">
+    <div>
+      <h2 id="aturan-title">{SITE.rulesSection.title}</h2>
+      <div class="price-figure mono">{SITE.rulesSection.price}</div>
+      <p class="section-desc rules-lead">{SITE.rulesSection.desc}</p>
+      <a class="btn btn--compact-brand" href={SITE.botUrl} target="_blank" rel="noopener noreferrer">
+        {SITE.rulesSection.cta}
+      </a>
     </div>
 
-    <div class="rules-wrap">
-      <ul class="rules-list">
-        {SITE.rulesSection.rules.map((rule) => (
-          <li>{rule}</li>
-        ))}
-      </ul>
-
-      <div class="refund-card">
-        <p class="price-tag tabular">Rp 25.000</p>
-        <p class="price-sub">Refund pokok flat 24 jam (order paid yang failed/rejected).</p>
-        <a class="btn btn--primary" href={SITE.botUrl} target="_blank" rel="noopener noreferrer">
-          Klaim via Bot
-        </a>
-      </div>
-    </div>
+    <ul class="rules-list">
+      {SITE.rulesSection.rules.map((rule) => (
+        <li>{rule}</li>
+      ))}
+    </ul>
   </div>
 </section>
-
-<style>
-  .rules-wrap {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
-    padding: 1.35rem;
-    background: var(--surface-meadow);
-    border: 1px solid var(--line);
-    border-radius: var(--r-md);
-  }
-
-  @media (min-width: 860px) {
-    .rules-wrap {
-      grid-template-columns: 1.45fr 0.75fr;
-      align-items: center;
-      padding: 1.85rem;
-    }
-  }
-
-  .rules-list {
-    margin: 0;
-    padding-left: 1.2rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.65rem;
-    color: var(--ink);
-    font-size: 0.95rem;
-  }
-
-  .refund-card {
-    padding: 1.15rem;
-    background: #ffffff;
-    border: 1px solid var(--line);
-    border-radius: var(--r-md);
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-  }
-
-  .price-tag {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: 2rem;
-    font-weight: 700;
-    line-height: 1;
-    color: var(--accent);
-  }
-
-  .price-sub {
-    margin: 0;
-    font-size: 0.88rem;
-    color: var(--ink-muted);
-  }
-</style>

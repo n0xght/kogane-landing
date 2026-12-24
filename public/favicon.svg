@@ -1,9 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="16" fill="#7AC0E8"/>
-  <path d="M0 44C14 38 28 38 42 43C51 46 58 45 64 42V64H0V44Z" fill="#6BB66B"/>
-  <circle cx="32" cy="27" r="14" fill="#F9FCFE" stroke="#17222B" stroke-width="3"/>
-  <ellipse cx="27" cy="27" rx="2.6" ry="3.4" fill="#17222B"/>
-  <ellipse cx="37" cy="27" rx="2.6" ry="3.4" fill="#17222B"/>
-  <path d="M13 24C9 21 9 29 15 31" stroke="#17222B" stroke-width="3" stroke-linecap="round"/>
-  <path d="M51 24C55 21 55 29 49 31" stroke="#17222B" stroke-width="3" stroke-linecap="round"/>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5E239D"/>
+      <stop offset="65%" stop-color="#F61067"/>
+      <stop offset="100%" stop-color="#00F0B5"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#bg)"/>
+  <circle cx="32" cy="31" r="15" fill="#F4F4ED"/>
+  <ellipse cx="26.5" cy="31" rx="2.5" ry="3.4" fill="#5E239D"/>
+  <ellipse cx="37.5" cy="31" rx="2.5" ry="3.4" fill="#5E239D"/>
+  <path d="M12 27C8 24 8 33 14.5 35" stroke="#F4F4ED" stroke-width="3" stroke-linecap="round"/>
+  <path d="M52 27C56 24 56 33 49.5 35" stroke="#F4F4ED" stroke-width="3" stroke-linecap="round"/>
 </svg>

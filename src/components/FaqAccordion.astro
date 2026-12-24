@@ -2,96 +2,20 @@
 import { SITE } from '../data/site';
 ---
 
-<section id="faq" class="section section--mist" aria-labelledby="faq-title">
-  <div class="container">
-    <div class="section-head">
+<section id="faq" class="section" aria-labelledby="faq-title">
+  <div class="section-inner split-grid">
+    <div>
       <h2 id="faq-title">{SITE.faqSection.title}</h2>
+      <p class="section-desc">{SITE.faqSection.desc}</p>
     </div>
 
     <div class="faq-list">
-      {SITE.faqSection.items.map((item, idx) => (
-        <details class="faq-item" open={idx === 0}>
+      {SITE.faqSection.items.map((item) => (
+        <details class="faq-item">
           <summary>{item.q}</summary>
-          <div class="faq-answer">
-            <p>{item.a}</p>
-          </div>
+          <div class="faq-body">{item.a}</div>
         </details>
       ))}
     </div>
   </div>
 </section>
-
-<style>
-  .faq-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.65rem;
-    max-width: 72ch;
-  }
-
-  .faq-item {
-    background: var(--ground-cloud);
-    border: 1px solid var(--line);
-    border-radius: var(--r-md);
-  }
-
-  .faq-item summary {
-    list-style: none;
-    display: flex;
-    align-items: center;
-    gap: 0.7rem;
-    min-height: 48px;
-    padding: 0.85rem 1.1rem;
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 1rem;
-    color: var(--ink);
-    cursor: pointer;
-  }
-
-  .faq-item summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .faq-item summary::before {
-    content: "";
-    flex-shrink: 0;
-    width: 16px;
-    height: 16px;
-    background-color: var(--accent);
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat center / contain;
-    rotate: -90deg;
-  }
-
-  .faq-item[open] > summary::before {
-    rotate: 0deg;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .faq-item summary::before {
-      transition: rotate 0.2s var(--ease-calm);
-    }
-
-    .faq-item::details-content {
-      interpolate-size: allow-keywords;
-      overflow: clip;
-      contain: layout;
-      transition: block-size 0.25s ease-in-out, content-visibility 0.25s ease-in-out;
-      transition-behavior: allow-discrete;
-    }
-
-    .faq-item:not([open])::details-content {
-      block-size: 0;
-    }
-  }
-
-  .faq-answer {
-    padding: 0 1.1rem 1rem 2.75rem;
-  }
-
-  .faq-answer p {
-    margin: 0;
-    font-size: 0.94rem;
-    color: var(--ink-muted);
-  }
-</style>

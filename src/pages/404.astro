@@ -5,40 +5,19 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
 
 <BaseLayout title={`Halaman Tidak Ditemukan — ${SITE.name}`}>
-  <section class="section not-found">
-    <div class="container nf-box">
-      <img src={`${base}mascot.png`} alt="Maskot Kogane Store tersasar di awan" width="160" height="160" />
-      <h1>Halaman nggak ketemu.</h1>
-      <p>Balik ke beranda atau langsung ke bot.</p>
-      <div class="nf-actions">
-        <a class="btn btn--primary" href={base}>Kembali ke Beranda</a>
-        <a class="btn btn--ghost" href={SITE.botUrl} target="_blank" rel="noopener noreferrer">
-          Buka {SITE.botHandle}
-        </a>
+  <div class="rail-frame">
+    <section class="not-found-wrap" aria-labelledby="nf-title">
+      <div class="not-found-box">
+        <img src={`${base}mascot-icon.png`} alt="Maskot Kogane Store" width="72" height="72" />
+        <h1 id="nf-title">Halaman gak ketemu.</h1>
+        <p class="section-desc">Balik ke beranda atau langsung chat bot Telegram.</p>
+        <div class="not-found-actions">
+          <a class="btn btn--compact-brand" href={base}>Kembali ke beranda</a>
+          <a class="btn btn--outline" href={SITE.botUrl} target="_blank" rel="noopener noreferrer">
+            Buka {SITE.botHandle}
+          </a>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+  </div>
 </BaseLayout>
-
-<style>
-  .not-found {
-    min-height: 68vh;
-    display: grid;
-    place-items: center;
-    background: linear-gradient(180deg, var(--sky-mid) 0%, var(--ground-cloud) 100%);
-  }
-
-  .nf-box {
-    max-width: 560px;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .nf-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: 0.5rem;
-  }
-</style>

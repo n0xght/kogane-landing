@@ -1,5 +1,6 @@
 ---
 import activity from '../data/activity.json';
+import { formatDateShortId } from '../data/format';
 import { SITE } from '../data/site';
 
 interface AttemptEntry {
@@ -7,108 +8,143 @@ interface AttemptEntry {
   status: 'success' | 'failed' | 'pending' | string;
 }
 
-const MAX_SLOTS = 50; // Strict 5 rows x 10 columns
-const rawAttempts = (activity.attempts ?? []) as AttemptEntry[];
-
-const monthsShort = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-const formatDateId = (iso: string) => {
-  const [y, m, d] = iso.split('-').map(Number);
-  return `${d} ${monthsShort[(m || 1) - 1]} ${y}`;
-};
-
-type SlotStatus = 'success' | 'failed' | 'pending' | 'empty';
-
-interface SlotCell {
-  index: number;
-  status: SlotStatus;
-  dateLabel: string;
-  detail: string;
-  aria: string;
-}
-
-const statusText: Record<SlotStatus, string> = {
-  success: 'Success',
-  failed: 'Failed',
-  pending: 'Pending',
-  empty: 'Kosong',
-};
-
-const slots: SlotCell[] = Array.from({ length: MAX_SLOTS }, (_, idx) => {
-  const item = rawAttempts[idx];
-  if (!item) {
-    return {
-      index: idx + 1,
-      status: 'empty',
-      dateLabel: '',
-      detail: `Slot #${idx + 1} — Belum ada antrean`,
-      aria: `Slot #${idx + 1}: Belum ada antrean`,
-    };
-  }
-  const st: SlotStatus =
-    item.status === 'success' ? 'success' : item.status === 'failed' ? 'failed' : 'pending';
-  const dText = formatDateId(item.date);
-  return {
-    index: idx + 1,
-    status: st,
-    dateLabel: dText,
-    detail: `Antrean #${idx + 1} (${dText}) — ${statusText[st]}`,
-    aria: `Antrean #${idx + 1}, ${dText}: ${statusText[st]}`,
-  };
-});
-
+const MAX_SLOTS = 50;
+const MAX_FEED_ROWS = 7;
+const attempts = (activity.attempts ?? []) as AttemptEntry[];
+const total = attempts.length;
 const totalSuccess = activity.summary?.success ?? 0;
 const totalFailed = activity.summary?.failed ?? 0;
 const totalPending = activity.summary?.pending ?? 0;
-const finishedTotal = totalSuccess + totalFailed;
-const successRate = finishedTotal > 0 ? Math.round((totalSuccess / finishedTotal) * 100) : 0;
+const finished = totalSuccess + totalFailed;
+const successRate = finished > 0 ? Math.round((totalSuccess / finished) * 100) : null;
+const updatedLabel = formatDateShortId(activity.updatedAt);
 
-const defaultInspectorText = `${rawAttempts.length}/50 slot terisi · Update ${formatDateId(activity.updatedAt)}`;
+const feedEntries = attempts
+  .map((item, idx) => {
+    const number = idx + 1;
+    const isSuccess = item.status === 'success';
+    const isFailed = item.status === 'failed';
+    return {
+      number,
+      dateLabel: formatDateShortId(item.date),
+      badgeLabel: isSuccess ? 'Success' : isFailed ? 'Failed' : 'Pending',
+      badgeClass: isSuccess
+        ? 'kumo-badge--success'
+        : isFailed
+          ? 'kumo-badge--danger'
+          : 'kumo-badge--pending',
+    };
+  })
+  .reverse()
+  .slice(0, MAX_FEED_ROWS);
+
+const slots = Array.from({ length: MAX_SLOTS }, (_, idx) => {
+  const item = attempts[idx];
+  const number = idx + 1;
+  if (!item) {
+    return {
+      status: 'idle',
+      cellClass: 'slot-cell',
+      detail: `Slot #${number}: Belum ada antrean`,
+    };
+  }
+  const dateLabel = formatDateShortId(item.date);
+  if (item.status === 'success') {
+    return {
+      status: 'pass',
+      cellClass: 'slot-cell slot-cell--pass',
+      detail: `Antrean #${number} (${dateLabel}): Success`,
+    };
+  }
+  if (item.status === 'failed') {
+    return {
+      status: 'fail',
+      cellClass: 'slot-cell slot-cell--fail',
+      detail: `Antrean #${number} (${dateLabel}): Failed`,
+    };
+  }
+  return {
+    status: 'pending',
+    cellClass: 'slot-cell slot-cell--pending',
+    detail: `Antrean #${number} (${dateLabel}): Pending`,
+  };
+});
+
+const sectionDesc = `Dihitung dari ${total} antrean terakhir di bot.`;
+const feedSummary = total > MAX_FEED_ROWS ? `${MAX_FEED_ROWS} terbaru dari ${total} antrean` : `${total} antrean tercatat`;
+const matrixSummary = `${total} dari ${MAX_SLOTS} slot terisi`;
+const rateDisplay = successRate !== null ? `${successRate}%` : '—';
 ---
 
-<section id="status-bot" class="section" aria-labelledby="activity-title">
-  <div class="container">
-    <div class="section-head">
-      <h2 id="activity-title">{SITE.activitySection.title}</h2>
-      <p>{SITE.activitySection.lead}</p>
+<section id="status-bot" class="section section--soft" aria-labelledby="status-title">
+  <div class="section-inner split-grid">
+    <div>
+      <h2 id="status-title">{SITE.statusSection.title}</h2>
+      <div class="rate-block">
+        <div class="rate-value mono">{rateDisplay}</div>
+        <div class="rate-label">Tingkat keberhasilan</div>
+      </div>
+      <p class="section-desc">{sectionDesc}</p>
     </div>
 
-    <div class="board">
-      <div class="board-top">
-        <div class="rate-main tabular">
-          <span class="rate-num">{finishedTotal > 0 ? `${successRate}%` : '—'}</span>
-          <span class="rate-meta">Success Rate ({totalSuccess} lolos · {totalFailed} gagal · {totalPending} antre)</span>
+    <div class="hairline-box">
+      <div class="sheet-head">
+        <div
+          id="status-summary"
+          class="mono status-summary-text"
+          aria-live="polite"
+          data-feed-summary={feedSummary}
+          data-matrix-summary={matrixSummary}
+        >
+          {feedSummary}
         </div>
-
-        <div class="filter-group" role="group" aria-label="Filter status">
-          <button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">Semua</button>
-          <button type="button" class="filter-btn" data-filter="success" aria-pressed="false">Success</button>
-          <button type="button" class="filter-btn" data-filter="failed" aria-pressed="false">Failed</button>
-          <button type="button" class="filter-btn" data-filter="pending" aria-pressed="false">Pending</button>
+        <div class="switcher" role="group" aria-label="Mode tampilan status">
+          <button type="button" class="switch-btn" data-view="feed" aria-pressed="true">Log terbaru</button>
+          <button type="button" class="switch-btn" data-view="matrix" aria-pressed="false">Matriks 50 slot</button>
         </div>
       </div>
 
-      <div class="attempts-grid" role="group" aria-label="Grid 5 baris kali 10 kolom untuk 50 antrean terakhir">
-        {slots.map((slot) => (
-          <button
-            type="button"
-            class={`cell cell--${slot.status}`}
-            data-status={slot.status}
-            data-detail={slot.detail}
-            aria-label={slot.aria}
-          />
-        ))}
+      <div id="panel-feed">
+        <ul class="log-list">
+          {feedEntries.map((entry) => (
+            <li class="log-row">
+              <span>
+                <strong>Antrean #{entry.number}</strong>
+                <span class="mono log-date">{entry.dateLabel}</span>
+              </span>
+              <span class={`kumo-badge ${entry.badgeClass}`}>{entry.badgeLabel}</span>
+            </li>
+          ))}
+        </ul>
       </div>
 
-      <div class="board-bottom">
-        <p class="cell-inspector tabular" id="activity-inspector" aria-live="polite">
-          {defaultInspectorText}
-        </p>
+      <div id="panel-matrix" hidden>
+        <div class="matrix-filter-wrap">
+          <div class="switcher" role="group" aria-label="Filter matriks">
+            <button type="button" class="switch-btn" data-filter="all" aria-pressed="true">Semua</button>
+            <button type="button" class="switch-btn" data-filter="pass" aria-pressed="false">Lolos</button>
+            <button type="button" class="switch-btn" data-filter="fail" aria-pressed="false">Gagal</button>
+            {totalPending > 0 && (
+              <button type="button" class="switch-btn" data-filter="pending" aria-pressed="false">Antre</button>
+            )}
+          </div>
+        </div>
 
-        <div class="legend" aria-label="Legenda warna">
-          <span class="legend-item"><i class="swatch swatch--success"></i> Success</span>
-          <span class="legend-item"><i class="swatch swatch--failed"></i> Failed</span>
-          <span class="legend-item"><i class="swatch swatch--pending"></i> Pending</span>
-          <span class="legend-item"><i class="swatch swatch--empty"></i> Kosong</span>
+        <div id="matrix-grid" class="matrix-grid" role="group" aria-label="Matriks 50 antrean terakhir">
+          {slots.map((slot) => (
+            <button
+              type="button"
+              class={slot.cellClass}
+              data-status={slot.status}
+              data-detail={slot.detail}
+              aria-label={slot.detail}
+            />
+          ))}
+        </div>
+
+        <div class="inspector">
+          <span id="slot-inspector" aria-live="polite">Klik kotak untuk detail.</span>
+          <span>Per {updatedLabel}</span>
         </div>
       </div>
     </div>
@@ -116,227 +152,48 @@ const defaultInspectorText = `${rawAttempts.length}/50 slot terisi · Update ${f
 </section>
 
 <script>
-  const inspector = document.getElementById('activity-inspector');
-  const filterBtns = document.querySelectorAll<HTMLButtonElement>('.filter-btn');
-  const cells = document.querySelectorAll<HTMLButtonElement>('.attempts-grid button.cell');
+  const viewBtns = document.querySelectorAll<HTMLButtonElement>('[data-view]');
+  const panelFeed = document.getElementById('panel-feed');
+  const panelMatrix = document.getElementById('panel-matrix');
+  const summary = document.getElementById('status-summary');
+  const inspector = document.getElementById('slot-inspector');
+  const filterBtns = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const cells = document.querySelectorAll<HTMLButtonElement>('#matrix-grid .slot-cell');
 
   cells.forEach((btn) => {
-    const showDetail = () => {
+    const show = () => {
       if (inspector && btn.dataset.detail) {
         inspector.textContent = btn.dataset.detail;
       }
     };
-    btn.addEventListener('mouseenter', showDetail);
-    btn.addEventListener('focus', showDetail);
-    btn.addEventListener('click', showDetail);
+    btn.addEventListener('mouseenter', show);
+    btn.addEventListener('focus', show);
+    btn.addEventListener('click', show);
   });
 
-  filterBtns.forEach((fBtn) => {
-    fBtn.addEventListener('click', () => {
-      const target = fBtn.dataset.filter || 'all';
-      filterBtns.forEach((b) => {
-        const active = b === fBtn;
-        b.classList.toggle('is-active', active);
-        b.setAttribute('aria-pressed', active ? 'true' : 'false');
-      });
+  viewBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.view;
+      viewBtns.forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+      const isFeed = mode === 'feed';
+      if (panelFeed) panelFeed.hidden = !isFeed;
+      if (panelMatrix) panelMatrix.hidden = isFeed;
+      if (summary) {
+        summary.textContent = isFeed
+          ? summary.dataset.feedSummary ?? ''
+          : summary.dataset.matrixSummary ?? '';
+      }
+    });
+  });
 
-      cells.forEach((cell) => {
-        const matches = target === 'all' || cell.dataset.status === target;
-        cell.classList.toggle('is-dimmed', !matches);
+  filterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const f = btn.dataset.filter || 'all';
+      filterBtns.forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+      cells.forEach((c) => {
+        const match = f === 'all' || c.dataset.status === f;
+        c.classList.toggle('is-dim', !match);
       });
     });
   });
 </script>
-
-<style>
-  .board {
-    background: var(--surface-mist);
-    border: 1px solid var(--line);
-    border-radius: var(--r-md);
-    padding: 1.1rem;
-  }
-
-  @media (min-width: 768px) {
-    .board {
-      padding: 1.65rem;
-    }
-  }
-
-  .board-top {
-    display: flex;
-    flex-direction: column;
-    gap: 0.85rem;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid var(--line);
-  }
-
-  @media (min-width: 768px) {
-    .board-top {
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-    }
-  }
-
-  .rate-main {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.65rem;
-  }
-
-  .rate-num {
-    font-family: var(--font-display);
-    font-size: clamp(1.75rem, 3.8vw, 2.3rem);
-    font-weight: 700;
-    line-height: 1;
-    color: var(--ink);
-  }
-
-  .rate-meta {
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: var(--ink-muted);
-  }
-
-  .filter-group {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-  }
-
-  .filter-btn {
-    min-height: 36px;
-    padding: 0.3rem 0.75rem;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--r-sm);
-    background: #ffffff;
-    color: var(--ink);
-    font-family: var(--font-body);
-    font-size: 0.84rem;
-    font-weight: 600;
-    cursor: pointer;
-  }
-
-  .filter-btn.is-active {
-    background: var(--ink);
-    color: var(--ink-on-dark);
-    border-color: var(--ink);
-  }
-
-  /* Strict 5 rows x 10 columns punchcard grid, fits cleanly on 390px mobile without overflow */
-  .attempts-grid {
-    display: grid;
-    grid-template-columns: repeat(10, minmax(0, 1fr));
-    grid-template-rows: repeat(5, auto);
-    gap: 6px;
-    max-width: 540px;
-    margin-block: 1.25rem;
-  }
-
-  @media (min-width: 768px) {
-    .attempts-grid {
-      gap: 9px;
-      max-width: 620px;
-    }
-  }
-
-  .cell {
-    width: 100%;
-    aspect-ratio: 1;
-    padding: 0;
-    border-radius: 5px;
-    border: 1px solid rgba(23, 34, 43, 0.14);
-    cursor: pointer;
-    transition: transform 120ms var(--ease-calm), opacity 160ms var(--ease-calm);
-  }
-
-  .cell:hover,
-  .cell:focus-visible {
-    transform: scale(1.12);
-    border-color: var(--ink);
-  }
-
-  .cell--empty {
-    background: var(--status-idle);
-  }
-
-  .cell--success {
-    background: var(--status-success);
-    border-color: rgba(30, 89, 54, 0.5);
-  }
-
-  .cell--failed {
-    background: var(--status-failed);
-    border-color: rgba(168, 43, 43, 0.5);
-  }
-
-  .cell--pending {
-    background: var(--status-pending);
-    border-color: rgba(71, 91, 107, 0.45);
-  }
-
-  .cell.is-dimmed {
-    opacity: 0.2;
-  }
-
-  .board-bottom {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    padding-top: 0.85rem;
-    border-top: 1px solid var(--line);
-  }
-
-  @media (min-width: 768px) {
-    .board-bottom {
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-    }
-  }
-
-  .cell-inspector {
-    margin: 0;
-    font-family: var(--font-mono);
-    font-size: 0.82rem;
-    font-weight: 600;
-    color: var(--ink);
-  }
-
-  .legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.85rem;
-    font-size: 0.82rem;
-    font-weight: 600;
-    color: var(--ink-muted);
-  }
-
-  .legend-item {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-  }
-
-  .swatch {
-    display: inline-block;
-    width: 13px;
-    height: 13px;
-    border-radius: 3px;
-    border: 1px solid rgba(23, 34, 43, 0.16);
-  }
-
-  .swatch--success {
-    background: var(--status-success);
-  }
-  .swatch--failed {
-    background: var(--status-failed);
-  }
-  .swatch--pending {
-    background: var(--status-pending);
-  }
-  .swatch--empty {
-    background: var(--status-idle);
-  }
-</style>

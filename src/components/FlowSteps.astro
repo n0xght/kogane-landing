@@ -2,67 +2,23 @@
 import { SITE } from '../data/site';
 ---
 
-<section id="cara-pesan" class="section" aria-labelledby="steps-title">
-  <div class="container">
+<section id="cara-pesan" class="section" aria-labelledby="cara-title">
+  <div class="section-inner">
     <div class="section-head">
-      <h2 id="steps-title">{SITE.stepsSection.title}</h2>
+      <h2 id="cara-title">{SITE.stepsSection.title}</h2>
+      <p class="section-desc">{SITE.stepsSection.desc}</p>
     </div>
 
-    <ol class="flow-list">
-      {SITE.stepsSection.steps.map((step, i) => (
-        <li class="flow-item">
-          <span class="flow-index tabular">{i + 1}.</span>
-          <div>
-            <h3>{step.title}</h3>
-            <p>{step.body}</p>
-          </div>
+    <ol class="cell-grid">
+      {SITE.stepsSection.steps.map((step) => (
+        <li class="cell-item">
+          <h3 class="cell-title">{step.title}</h3>
+          <p class="cell-copy">{step.body}</p>
+          {'badge' in step && step.badge && (
+            <span class="kumo-badge kumo-badge--warning">{step.badge}</span>
+          )}
         </li>
       ))}
     </ol>
   </div>
 </section>
-
-<style>
-  .flow-list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 1.15rem 2.5rem;
-  }
-
-  @media (min-width: 768px) {
-    .flow-list {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-
-  .flow-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.75rem;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .flow-index {
-    flex-shrink: 0;
-    font-family: var(--font-display);
-    font-size: 1.15rem;
-    font-weight: 700;
-    color: var(--accent);
-    line-height: 1.25;
-  }
-
-  .flow-item h3 {
-    margin: 0 0 0.25rem;
-    font-size: 1.05rem;
-  }
-
-  .flow-item p {
-    margin: 0;
-    font-size: 0.94rem;
-    color: var(--ink-muted);
-  }
-</style>

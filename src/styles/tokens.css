@@ -1,45 +1,100 @@
+/* Palette: Razzmatazz, Rebecca Purple, Tropical Mint, Tropical Mint 2, Porcelain */
 :root {
-  /* Palette: Daytime Sky & Meadow */
-  --sky-top: #7ac0e8;
-  --sky-mid: #b6def3;
-  --sky-horizon: #dff0fa;
-  --ground-cloud: #f9fcfe;
-  --surface-mist: #ebf3f8;
-  --surface-meadow: #e7f3ea;
-  --surface-warn: #fdf0ee;
+  color-scheme: light;
 
-  --ink: #17222b;
-  --ink-muted: #465a69;
-  --ink-on-dark: #f9fcfe;
-  --line: rgba(23, 34, 43, 0.12);
-  --line-strong: rgba(23, 34, 43, 0.22);
+  /* Core Palette (exact) */
+  --p-razz: #f61067;
+  --p-purple: #5e239d;
+  --p-mint: #00f0b5;
+  --p-mint-2: #6decaf;
+  --p-porcelain: #f4f4ed;
 
-  /* Actions (no honey/gold) */
-  --accent: #287246;
-  --accent-hover: #1e5936;
-  --accent-ink: #ffffff;
-  --accent-sky: #1c6ca3;
+  /* Tonal derivations strictly from core palette (for WCAG readability & depth) */
+  --p-purple-deep: #3b1366;
+  --p-purple-muted: #5d3f7d;
+  --p-razz-ink: #ad0646;
+  --p-razz-soft: rgba(246, 16, 103, 0.12);
+  --p-razz-border: rgba(246, 16, 103, 0.36);
+  --p-mint-soft: rgba(109, 236, 175, 0.28);
+  --p-purple-soft: rgba(94, 35, 157, 0.08);
 
-  /* GitHub-style status colors */
-  --status-success: #2e8b57;
-  --status-success-soft: #67b887;
-  --status-failed: #d64545;
-  --status-pending: #93a1ad;
-  --status-idle: #e3edf3;
+  /* Surfaces & Hairlines */
+  --color-canvas: #f4f4ed;
+  --color-surface-soft: #ecece2;
+  --color-surface-card: #fbfbf7;
+  --color-surface-dark: #5e239d;
+  --color-hairline: rgba(94, 35, 157, 0.15);
+  --color-hairline-strong: rgba(94, 35, 157, 0.3);
+  --color-guide-dash: rgba(94, 35, 157, 0.2);
 
-  /* Typography */
-  --font-display: 'Bricolage Grotesque Variable', 'Plus Jakarta Sans Variable', system-ui, sans-serif;
-  --font-body: 'Plus Jakarta Sans Variable', system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  /* Ink */
+  --color-ink: #2d124c;
+  --color-ink-strong: #5e239d;
+  --color-ink-soft: #432266;
+  --color-ink-muted: #5d3f7d;
+  --color-ink-on-dark-muted: rgba(244, 244, 237, 0.8);
+  --color-selection-bg: #00f0b5;
 
-  /* Radius & spacing scale (4/8px grid) */
-  --r-sm: 6px;
-  --r-md: 12px;
-  --r-lg: 18px;
-  --r-pill: 999px;
+  /* Semantic Status — strictly palette-native */
+  --color-kumo-success-bg: #6decaf;
+  --color-kumo-success-border: #00f0b5;
+  --color-kumo-success-ink: #2d124c;
 
-  --container-max: 1120px;
-  --prose-max: 66ch;
+  --color-kumo-danger-bg: rgba(246, 16, 103, 0.13);
+  --color-kumo-danger-border: rgba(246, 16, 103, 0.42);
+  --color-kumo-danger-ink: #ad0646;
 
-  --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
+  --color-kumo-warning-bg: rgba(246, 16, 103, 0.11);
+  --color-kumo-warning-border: rgba(246, 16, 103, 0.32);
+  --color-kumo-warning-ink: #ad0646;
+
+  --color-kumo-pending-bg: rgba(94, 35, 157, 0.1);
+  --color-kumo-pending-border: rgba(94, 35, 157, 0.26);
+  --color-kumo-pending-ink: #5e239d;
+
+  /* Typography: Inter + IBM Plex Mono */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --type-display: clamp(2.35rem, 3.8vw + 0.75rem, 3.5rem);
+  --type-heading: clamp(1.85rem, 2.4vw + 0.75rem, 2.75rem);
+  --type-subheading: 1.125rem;
+  --type-body: 1rem;
+  --type-body-sm: 0.875rem;
+  --type-mono-sm: 0.75rem;
+  --type-price: clamp(2.4rem, 3vw + 0.75rem, 3.25rem);
+
+  /* Spacing & Shape Scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  --rounded-sm: 4px;
+  --rounded-md: 8px;
+  --rounded-xl: 10px;
+  --rounded-2xl: 14px;
+  --rounded-panel: 22px;
+  --rounded-pill: 9999px;
+
+  --shadow-float-hero: 0 28px 64px rgba(34, 8, 62, 0.38), 0 4px 12px rgba(34, 8, 62, 0.14);
+  --shadow-float-dark: 0 24px 60px rgba(34, 8, 62, 0.34);
+
+  --container: 1200px;
+  --gutter: 32px;
+  --rule: 1px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 160ms;
+}
+
+@media (max-width: 48rem) {
+  :root {
+    --gutter: 16px;
+  }
 }
