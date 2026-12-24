@@ -1,55 +1,44 @@
 {
-  "updatedAt": "2026-12-24",
+  "updatedAt": "2026-12-25",
   "maxSlots": 50,
   "summary": {
-    "success": 3,
-    "failed": 8,
+    "verified": 3,
+    "refunded": 5,
+    "failed": 0,
     "pending": 0
   },
   "attempts": [
     {
       "date": "2026-12-21",
-      "status": "failed"
-    },
-    {
-      "date": "2026-12-21",
-      "status": "success"
+      "status": "verified"
     },
     {
       "date": "2026-12-23",
-      "status": "failed"
+      "status": "refunded"
     },
     {
       "date": "2026-12-23",
-      "status": "success"
+      "status": "verified"
     },
     {
       "date": "2026-12-23",
-      "status": "failed"
+      "status": "refunded"
     },
     {
       "date": "2026-12-23",
-      "status": "failed"
+      "status": "refunded"
     },
     {
       "date": "2026-12-23",
-      "status": "failed"
-    },
-    {
-      "date": "2026-12-23",
-      "status": "success"
+      "status": "verified"
     },
     {
       "date": "2026-12-24",
-      "status": "failed"
+      "status": "refunded"
     },
     {
       "date": "2026-12-24",
-      "status": "failed"
-    },
-    {
-      "date": "2026-12-24",
-      "status": "failed"
+      "status": "refunded"
     }
   ]
 }

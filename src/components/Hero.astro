@@ -15,11 +15,13 @@ const latest = attempts.length > 0 ? attempts[attempts.length - 1] : null;
 const updatedLabel = formatDateShortId(activity.updatedAt);
 
 const badgeInfo =
-  latest?.status === 'success'
-    ? { label: 'Success', cls: 'kumo-badge--success' }
-    : latest?.status === 'failed'
-      ? { label: 'Failed', cls: 'kumo-badge--danger' }
-      : { label: 'Pending', cls: 'kumo-badge--pending' };
+  latest?.status === 'verified' || latest?.status === 'success'
+    ? { label: 'Verified', cls: 'kumo-badge--success' }
+    : latest?.status === 'refunded'
+      ? { label: 'Refunded', cls: 'kumo-badge--refunded' }
+      : latest?.status === 'failed'
+        ? { label: 'Failed', cls: 'kumo-badge--danger' }
+        : { label: 'Pending', cls: 'kumo-badge--pending' };
 
 const receiptSub = latest
   ? `Antrean #${latestIndex} · ${formatDateShortId(latest.date)}`
@@ -45,36 +47,47 @@ const receiptSub = latest
         <p class="hero-meta">{SITE.hero.meta}</p>
       </div>
 
-      <aside class="receipt-panel" aria-label="Ringkasan verifikasi Kogane Store">
-        <div class="receipt-top">
-          <div>
-            <div class="receipt-title">{SITE.hero.receiptTitle}</div>
-            <div class="receipt-sub mono">{receiptSub}</div>
+      <div class="hero-stage">
+        <img
+          src={`${base}mascot.png`}
+          alt="Maskot Kogane Store menampilkan laporan verifikasi"
+          width="168"
+          height="168"
+          class="hero-side-mascot"
+          fetchpriority="high"
+        />
+
+        <aside class="receipt-panel" aria-label="Ringkasan verifikasi Kogane Store">
+          <div class="receipt-top">
+            <div>
+              <div class="receipt-title">{SITE.hero.receiptTitle}</div>
+              <div class="receipt-sub mono">{receiptSub}</div>
+            </div>
+            <img
+              src={`${base}mascot-icon.png`}
+              alt="Maskot Kogane Store"
+              width="56"
+              height="56"
+              class="receipt-mascot"
+              fetchpriority="high"
+            />
           </div>
-          <img
-            src={`${base}mascot-icon.png`}
-            alt="Maskot Kogane Store"
-            width="56"
-            height="56"
-            class="receipt-mascot"
-            fetchpriority="high"
-          />
-        </div>
 
-        <ul class="receipt-rows">
-          {SITE.hero.rows.map((row) => (
-            <li class="receipt-row">
-              <span class="receipt-key">{row.key}</span>
-              <span class={`receipt-val${row.mono ? ' mono' : ''}`}>{row.val}</span>
-            </li>
-          ))}
-        </ul>
+          <ul class="receipt-rows">
+            {SITE.hero.rows.map((row) => (
+              <li class="receipt-row">
+                <span class="receipt-key">{row.key}</span>
+                <span class={`receipt-val${row.mono ? ' mono' : ''}`}>{row.val}</span>
+              </li>
+            ))}
+          </ul>
 
-        <div class="receipt-foot">
-          <span class="receipt-sub mono">Update {updatedLabel}</span>
-          <span class={`kumo-badge ${badgeInfo.cls}`}>{badgeInfo.label}</span>
-        </div>
-      </aside>
+          <div class="receipt-foot">
+            <span class="receipt-sub mono">Update {updatedLabel}</span>
+            <span class={`kumo-badge ${badgeInfo.cls}`}>{badgeInfo.label}</span>
+          </div>
+        </aside>
+      </div>
     </div>
   </section>
 </div>

@@ -5,34 +5,45 @@ import { SITE } from '../data/site';
 
 interface AttemptEntry {
   date: string;
-  status: 'success' | 'failed' | 'pending' | string;
+  status: 'verified' | 'success' | 'refunded' | 'failed' | 'pending' | string;
 }
 
 const MAX_SLOTS = 50;
 const MAX_FEED_ROWS = 7;
 const attempts = (activity.attempts ?? []) as AttemptEntry[];
 const total = attempts.length;
-const totalSuccess = activity.summary?.success ?? 0;
-const totalFailed = activity.summary?.failed ?? 0;
-const totalPending = activity.summary?.pending ?? 0;
-const finished = totalSuccess + totalFailed;
-const successRate = finished > 0 ? Math.round((totalSuccess / finished) * 100) : null;
+
+const normalizeStatus = (raw: string): 'verified' | 'refunded' | 'failed' | 'pending' => {
+  if (raw === 'verified' || raw === 'success') return 'verified';
+  if (raw === 'refunded') return 'refunded';
+  if (raw === 'failed') return 'failed';
+  return 'pending';
+};
+
+const totalVerified = attempts.filter((a) => normalizeStatus(a.status) === 'verified').length;
+const totalRefunded = attempts.filter((a) => normalizeStatus(a.status) === 'refunded').length;
+const totalFailed = attempts.filter((a) => normalizeStatus(a.status) === 'failed').length;
+const totalPending = attempts.filter((a) => normalizeStatus(a.status) === 'pending').length;
+const finished = totalVerified + totalRefunded + totalFailed;
+const successRate = finished > 0 ? Math.round((totalVerified / finished) * 100) : null;
 const updatedLabel = formatDateShortId(activity.updatedAt);
+
+const statusMeta = {
+  verified: { label: 'Verified', badge: 'kumo-badge--success', cell: 'slot-cell--pass', filter: 'verified' },
+  refunded: { label: 'Refunded', badge: 'kumo-badge--refunded', cell: 'slot-cell--refunded', filter: 'refunded' },
+  failed: { label: 'Failed', badge: 'kumo-badge--danger', cell: 'slot-cell--fail', filter: 'failed' },
+  pending: { label: 'Pending', badge: 'kumo-badge--pending', cell: 'slot-cell--pending', filter: 'pending' },
+} as const;
 
 const feedEntries = attempts
   .map((item, idx) => {
     const number = idx + 1;
-    const isSuccess = item.status === 'success';
-    const isFailed = item.status === 'failed';
+    const st = normalizeStatus(item.status);
     return {
       number,
       dateLabel: formatDateShortId(item.date),
-      badgeLabel: isSuccess ? 'Success' : isFailed ? 'Failed' : 'Pending',
-      badgeClass: isSuccess
-        ? 'kumo-badge--success'
-        : isFailed
-          ? 'kumo-badge--danger'
-          : 'kumo-badge--pending',
+      badgeLabel: statusMeta[st].label,
+      badgeClass: statusMeta[st].badge,
     };
   })
   .reverse()
@@ -48,25 +59,12 @@ const slots = Array.from({ length: MAX_SLOTS }, (_, idx) => {
       detail: `Slot #${number}: Belum ada antrean`,
     };
   }
+  const st = normalizeStatus(item.status);
   const dateLabel = formatDateShortId(item.date);
-  if (item.status === 'success') {
-    return {
-      status: 'pass',
-      cellClass: 'slot-cell slot-cell--pass',
-      detail: `Antrean #${number} (${dateLabel}): Success`,
-    };
-  }
-  if (item.status === 'failed') {
-    return {
-      status: 'fail',
-      cellClass: 'slot-cell slot-cell--fail',
-      detail: `Antrean #${number} (${dateLabel}): Failed`,
-    };
-  }
   return {
-    status: 'pending',
-    cellClass: 'slot-cell slot-cell--pending',
-    detail: `Antrean #${number} (${dateLabel}): Pending`,
+    status: statusMeta[st].filter,
+    cellClass: `slot-cell ${statusMeta[st].cell}`,
+    detail: `Antrean #${number} (${dateLabel}): ${statusMeta[st].label}`,
   };
 });
 
@@ -122,8 +120,13 @@ const rateDisplay = successRate !== null ? `${successRate}%` : '—';
         <div class="matrix-filter-wrap">
           <div class="switcher" role="group" aria-label="Filter matriks">
             <button type="button" class="switch-btn" data-filter="all" aria-pressed="true">Semua</button>
-            <button type="button" class="switch-btn" data-filter="pass" aria-pressed="false">Lolos</button>
-            <button type="button" class="switch-btn" data-filter="fail" aria-pressed="false">Gagal</button>
+            <button type="button" class="switch-btn" data-filter="verified" aria-pressed="false">Verified</button>
+            {totalRefunded > 0 && (
+              <button type="button" class="switch-btn" data-filter="refunded" aria-pressed="false">Refunded</button>
+            )}
+            {totalFailed > 0 && (
+              <button type="button" class="switch-btn" data-filter="failed" aria-pressed="false">Failed</button>
+            )}
             {totalPending > 0 && (
               <button type="button" class="switch-btn" data-filter="pending" aria-pressed="false">Antre</button>
             )}
