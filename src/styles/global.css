@@ -135,6 +135,18 @@ p {
   border-bottom: var(--rule) solid var(--color-hairline);
 }
 
+.site-header .container,
+.site-footer .container {
+  padding-inline: 0;
+}
+
+@media (max-width: 78rem) {
+  .site-header .container,
+  .site-footer .container {
+    padding-inline: var(--gutter);
+  }
+}
+
 .header-inner {
   display: flex;
   align-items: center;
@@ -451,8 +463,15 @@ p {
   padding: var(--space-6);
   max-width: 420px;
   width: 100%;
-  margin-inline: auto;
+  margin-inline-start: auto;
+  margin-inline-end: 0;
   box-shadow: var(--shadow-float-hero);
+}
+
+@media (max-width: 56rem) {
+  .receipt-panel {
+    margin-inline: auto;
+  }
 }
 
 .receipt-panel ::selection {
@@ -1076,7 +1095,7 @@ p {
 }
 
 .footer-inner {
-  padding: var(--space-12) var(--gutter);
+  padding-block: var(--space-12);
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 0.8fr));
   gap: var(--space-8);
