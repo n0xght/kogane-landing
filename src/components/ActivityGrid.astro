@@ -79,10 +79,10 @@ const rateDisplay = successRate !== null ? `${successRate}%` : '—';
     <div>
       <h2 id="status-title">{SITE.statusSection.title}</h2>
       <div class="rate-block">
-        <div class="rate-value mono">{rateDisplay}</div>
+        <div id="status-rate" class="rate-value mono">{rateDisplay}</div>
         <div class="rate-label">Tingkat keberhasilan</div>
       </div>
-      <p class="section-desc">{sectionDesc}</p>
+      <p id="status-desc" class="section-desc">{sectionDesc}</p>
     </div>
 
     <div class="hairline-box">
@@ -103,7 +103,7 @@ const rateDisplay = successRate !== null ? `${successRate}%` : '—';
       </div>
 
       <div id="panel-feed">
-        <ul class="log-list">
+        <ul id="log-list" class="log-list">
           {feedEntries.map((entry) => (
             <li class="log-row">
               <span>
@@ -118,7 +118,7 @@ const rateDisplay = successRate !== null ? `${successRate}%` : '—';
 
       <div id="panel-matrix" hidden>
         <div class="matrix-filter-wrap">
-          <div class="switcher" role="group" aria-label="Filter matriks">
+          <div id="matrix-filters" class="switcher" role="group" aria-label="Filter matriks">
             <button type="button" class="switch-btn" data-filter="all" aria-pressed="true">Semua</button>
             <button type="button" class="switch-btn" data-filter="verified" aria-pressed="false">Verified</button>
             {totalRefunded > 0 && (
@@ -147,7 +147,7 @@ const rateDisplay = successRate !== null ? `${successRate}%` : '—';
 
         <div class="inspector">
           <span id="slot-inspector" aria-live="polite">Klik kotak untuk detail.</span>
-          <span>Per {updatedLabel}</span>
+          <span id="matrix-updated">Per {updatedLabel}</span>
         </div>
       </div>
     </div>
@@ -155,24 +155,88 @@ const rateDisplay = successRate !== null ? `${successRate}%` : '—';
 </section>
 
 <script>
+  const MONTHS_SHORT_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  const MAX_SLOTS = 50;
+  const MAX_FEED_ROWS = 7;
+
+  const STATUS_META = {
+    verified: { label: 'Verified', badge: 'kumo-badge--success', cell: 'slot-cell--pass', filter: 'verified' },
+    refunded: { label: 'Refunded', badge: 'kumo-badge--refunded', cell: 'slot-cell--refunded', filter: 'refunded' },
+    failed: { label: 'Failed', badge: 'kumo-badge--danger', cell: 'slot-cell--fail', filter: 'failed' },
+    pending: { label: 'Pending', badge: 'kumo-badge--pending', cell: 'slot-cell--pending', filter: 'pending' },
+  } as const;
+
+  type StatusKey = keyof typeof STATUS_META;
+
+  interface SnapshotPayload {
+    updatedAt: string;
+    attempts: Array<{ date: string; status: string }>;
+  }
+
+  function formatDateShortIdClient(iso: string): string {
+    const parts = iso.split('-').map(Number);
+    const y = parts[0];
+    const m = parts[1];
+    const d = parts[2];
+    if (!y || !m || !d) return iso;
+    return `${d} ${MONTHS_SHORT_ID[m - 1] ?? ''} ${y}`;
+  }
+
+  function normalizeClientStatus(raw: string): StatusKey {
+    if (raw === 'verified' || raw === 'success') return 'verified';
+    if (raw === 'refunded') return 'refunded';
+    if (raw === 'failed') return 'failed';
+    return 'pending';
+  }
+
   const viewBtns = document.querySelectorAll<HTMLButtonElement>('[data-view]');
   const panelFeed = document.getElementById('panel-feed');
   const panelMatrix = document.getElementById('panel-matrix');
-  const summary = document.getElementById('status-summary');
+  const summaryEl = document.getElementById('status-summary');
+  const rateEl = document.getElementById('status-rate');
+  const descEl = document.getElementById('status-desc');
+  const logListEl = document.getElementById('log-list');
+  const matrixGridEl = document.getElementById('matrix-grid');
+  const matrixFiltersEl = document.getElementById('matrix-filters');
+  const matrixUpdatedEl = document.getElementById('matrix-updated');
   const inspector = document.getElementById('slot-inspector');
-  const filterBtns = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
-  const cells = document.querySelectorAll<HTMLButtonElement>('#matrix-grid .slot-cell');
 
-  cells.forEach((btn) => {
-    const show = () => {
-      if (inspector && btn.dataset.detail) {
-        inspector.textContent = btn.dataset.detail;
+  let activeFilter = 'all';
+
+  function applyFilter(filterKey: string) {
+    activeFilter = filterKey;
+    if (matrixFiltersEl) {
+      matrixFiltersEl.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((b) => {
+        b.setAttribute('aria-pressed', (b.dataset.filter || 'all') === filterKey ? 'true' : 'false');
+      });
+    }
+    if (matrixGridEl) {
+      matrixGridEl.querySelectorAll<HTMLButtonElement>('.slot-cell').forEach((c) => {
+        const match = filterKey === 'all' || c.dataset.status === filterKey;
+        c.classList.toggle('is-dim', !match);
+      });
+    }
+  }
+
+  if (matrixGridEl) {
+    const inspectTarget = (target: EventTarget | null) => {
+      if (!(target instanceof HTMLButtonElement) || !target.classList.contains('slot-cell')) return;
+      if (inspector && target.dataset.detail) {
+        inspector.textContent = target.dataset.detail;
       }
     };
-    btn.addEventListener('mouseenter', show);
-    btn.addEventListener('focus', show);
-    btn.addEventListener('click', show);
-  });
+    matrixGridEl.addEventListener('mouseover', (e) => inspectTarget(e.target));
+    matrixGridEl.addEventListener('focusin', (e) => inspectTarget(e.target));
+    matrixGridEl.addEventListener('click', (e) => inspectTarget(e.target));
+  }
+
+  if (matrixFiltersEl) {
+    matrixFiltersEl.addEventListener('click', (e) => {
+      const target = e.target;
+      if (!(target instanceof HTMLButtonElement) || !target.dataset.filter) return;
+      applyFilter(target.dataset.filter);
+    });
+  }
 
   viewBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -181,22 +245,129 @@ const rateDisplay = successRate !== null ? `${successRate}%` : '—';
       const isFeed = mode === 'feed';
       if (panelFeed) panelFeed.hidden = !isFeed;
       if (panelMatrix) panelMatrix.hidden = isFeed;
-      if (summary) {
-        summary.textContent = isFeed
-          ? summary.dataset.feedSummary ?? ''
-          : summary.dataset.matrixSummary ?? '';
+      if (summaryEl) {
+        summaryEl.textContent = isFeed
+          ? summaryEl.dataset.feedSummary ?? ''
+          : summaryEl.dataset.matrixSummary ?? '';
       }
     });
   });
 
-  filterBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const f = btn.dataset.filter || 'all';
-      filterBtns.forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
-      cells.forEach((c) => {
-        const match = f === 'all' || c.dataset.status === f;
-        c.classList.toggle('is-dim', !match);
+  function renderLiveSnapshot(data: SnapshotPayload) {
+    const attempts = data.attempts;
+    const total = attempts.length;
+    const normalized = attempts.map((a) => normalizeClientStatus(a.status));
+    const verifiedCount = normalized.filter((s) => s === 'verified').length;
+    const refundedCount = normalized.filter((s) => s === 'refunded').length;
+    const failedCount = normalized.filter((s) => s === 'failed').length;
+    const pendingCount = normalized.filter((s) => s === 'pending').length;
+    const finished = verifiedCount + failedCount;
+    const rateText = finished > 0 ? `${Math.round((verifiedCount / finished) * 100)}%` : '—';
+
+    if (rateEl) rateEl.textContent = rateText;
+    if (descEl) descEl.textContent = `Dari ${total} antrean terakhir di bot (refunded dikecualikan).`;
+
+    const feedText = total > MAX_FEED_ROWS ? `${MAX_FEED_ROWS} terbaru dari ${total} antrean` : `${total} antrean tercatat`;
+    const matrixText = `${total} dari ${MAX_SLOTS} slot terisi`;
+    if (summaryEl) {
+      summaryEl.dataset.feedSummary = feedText;
+      summaryEl.dataset.matrixSummary = matrixText;
+      const isMatrixVisible = panelMatrix ? !panelMatrix.hidden : false;
+      summaryEl.textContent = isMatrixVisible ? matrixText : feedText;
+    }
+
+    if (logListEl) {
+      const rows = attempts
+        .map((item, idx) => ({ item, number: idx + 1, st: normalizeClientStatus(item.status) }))
+        .reverse()
+        .slice(0, MAX_FEED_ROWS);
+      const frag = document.createDocumentFragment();
+      for (const row of rows) {
+        const li = document.createElement('li');
+        li.className = 'log-row';
+
+        const left = document.createElement('span');
+        const strong = document.createElement('strong');
+        strong.textContent = `Antrean #${row.number}`;
+        const dateSpan = document.createElement('span');
+        dateSpan.className = 'mono log-date';
+        dateSpan.textContent = formatDateShortIdClient(row.item.date);
+        left.append(strong, dateSpan);
+
+        const badge = document.createElement('span');
+        badge.className = `kumo-badge ${STATUS_META[row.st].badge}`;
+        badge.textContent = STATUS_META[row.st].label;
+
+        li.append(left, badge);
+        frag.appendChild(li);
+      }
+      logListEl.replaceChildren(frag);
+    }
+
+    if (matrixFiltersEl) {
+      const defs: Array<{ key: string; label: string; show: boolean }> = [
+        { key: 'all', label: 'Semua', show: true },
+        { key: 'verified', label: 'Verified', show: true },
+        { key: 'refunded', label: 'Refunded', show: refundedCount > 0 },
+        { key: 'failed', label: 'Failed', show: failedCount > 0 },
+        { key: 'pending', label: 'Antre', show: pendingCount > 0 },
+      ];
+      const frag = document.createDocumentFragment();
+      for (const d of defs) {
+        if (!d.show) continue;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'switch-btn';
+        btn.dataset.filter = d.key;
+        btn.setAttribute('aria-pressed', activeFilter === d.key ? 'true' : 'false');
+        btn.textContent = d.label;
+        frag.appendChild(btn);
+      }
+      matrixFiltersEl.replaceChildren(frag);
+    }
+
+    if (matrixGridEl) {
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < MAX_SLOTS; i += 1) {
+        const item = attempts[i];
+        const number = i + 1;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        if (!item) {
+          btn.className = 'slot-cell';
+          btn.dataset.status = 'idle';
+          btn.dataset.detail = `Slot #${number}: Belum ada antrean`;
+        } else {
+          const st = normalizeClientStatus(item.status);
+          const meta = STATUS_META[st];
+          btn.className = `slot-cell ${meta.cell}`;
+          btn.dataset.status = meta.filter;
+          btn.dataset.detail = `Antrean #${number} (${formatDateShortIdClient(item.date)}): ${meta.label}`;
+        }
+        btn.setAttribute('aria-label', btn.dataset.detail);
+        frag.appendChild(btn);
+      }
+      matrixGridEl.replaceChildren(frag);
+      applyFilter(activeFilter);
+    }
+
+    if (matrixUpdatedEl && typeof data.updatedAt === 'string') {
+      matrixUpdatedEl.textContent = `Per ${formatDateShortIdClient(data.updatedAt)}`;
+    }
+  }
+
+  fetch('/api/activity')
+    .then((res) => (res.ok ? res.json() : null))
+    .then((payload: unknown) => {
+      if (!payload || typeof payload !== 'object') return;
+      const data = payload as Partial<SnapshotPayload> & { fallback?: boolean };
+      if (data.fallback || !Array.isArray(data.attempts)) return;
+      renderLiveSnapshot({
+        updatedAt: typeof data.updatedAt === 'string' ? data.updatedAt : '',
+        attempts: data.attempts,
       });
+    })
+    .catch(() => {
+      // Keep static SSR snapshot if live endpoint is unavailable (e.g. GitHub Pages mirror)
     });
-  });
 </script>

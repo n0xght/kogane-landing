@@ -1,0 +1,7 @@
+name = "kogane-landing"
+compatibility_date = "2024-12-01"
+pages_build_output_dir = "dist"
+
+[[kv_namespaces]]
+binding = "ACTIVITY_KV"
+id = "59787acebc834fb6976e5ee821d69825"

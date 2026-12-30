@@ -1,8 +1,8 @@
 # Kogane Store — Landing Page
 
-Landing page statis (Astro) untuk **Kogane Store** — panduan non-teknis layanan verifikasi status mahasiswa Google One AI Student (`https://t.me/kogane_verifier_bot`).
+Landing page statis (Astro) untuk **Kogane Store** — layanan bantu verifikasi status mahasiswa untuk Google One AI Student (`https://t.me/kogane_verifier_bot`).
 
-- **Live URL:** `https://kogane.env.pm/`
+- **Cloudflare Pages URL:** `https://kogane-landing.pages.dev/` (custom domain: `kogane.env.pm`)
 
 ## Pengembangan Lokal
 
@@ -11,10 +11,9 @@ npm install
 npm run dev
 ```
 
-## Build & Deploy
+## Sinkronisasi Status Real-Time (Hybrid Edge KV)
 
-Setiap push ke branch `main` otomatis menjalankan `.github/workflows/deploy.yml` dan menerbitkan folder statis `dist/` ke GitHub Pages.
-
-## Update Data Papan Aktivitas Bot
-
-Data status bot bersifat anonim dan disimpan secara statis di `src/data/activity.json` (tanpa alamat server internal atau data pengguna). Untuk memperbarui snapshot sebelum push, jalankan `npm run sync:landing` dari repositori bot.
+1. Cloudflare Pages Function (`/functions/api/activity.ts`) membaca dan menulis snapshot anonim (`updatedAt`, `maxSlots`, `summary`, `attempts`) di Cloudflare KV (`ACTIVITY_KV`).
+2. Saat Worker bot mengeluarkan hasil terminal (`success`, `failed`, atau `refunded`), Worker mengirim snapshot terbaru ke `POST /api/activity` (terautentikasi `ACTIVITY_SYNC_TOKEN`).
+3. Halaman website tetap 100% statis dari `src/data/activity.json` dan melakukan hidrasi ringan ke `/api/activity` tanpa memanggil Worker atau database bot.
+4. `.github/workflows/sync-daily.yml` menyinkronkan snapshot harian dari Edge KV ke `src/data/activity.json` agar repository dan static fallback tetap mutakhir.

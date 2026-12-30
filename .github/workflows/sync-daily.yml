@@ -1,0 +1,50 @@
+name: Sync Daily Activity Snapshot
+
+on:
+  schedule:
+    - cron: '5 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fetch live anonymous snapshot from Edge KV
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            fetch("https://kogane-landing.pages.dev/api/activity")
+              .then((r) => (r.ok ? r.json() : null))
+              .then((data) => {
+                if (!data || data.fallback || !Array.isArray(data.attempts)) {
+                  console.log("No live KV snapshot returned; keeping existing activity.json");
+                  process.exit(0);
+                }
+                const out = {
+                  updatedAt: data.updatedAt,
+                  maxSlots: data.maxSlots || 50,
+                  summary: data.summary,
+                  attempts: data.attempts,
+                };
+                fs.writeFileSync("src/data/activity.json", JSON.stringify(out, null, 2) + "\n", "utf8");
+                console.log("Updated src/data/activity.json with", out.attempts.length, "attempts");
+              });
+          '
+
+      - name: Commit snapshot if changed
+        run: |
+          if git diff --quiet src/data/activity.json; then
+            echo "No activity changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.com"
+          git add src/data/activity.json
+          git commit -m "chore(activity): daily snapshot sync from Edge KV"
+          git push
