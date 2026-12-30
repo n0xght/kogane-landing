@@ -98,7 +98,7 @@ const rateDisplay = successRate !== null ? `${successRate}%` : '—';
         </div>
         <div class="switcher" role="group" aria-label="Mode tampilan status">
           <button type="button" class="switch-btn" data-view="feed" aria-pressed="true">Log terbaru</button>
-          <button type="button" class="switch-btn" data-view="matrix" aria-pressed="false">Matriks 50 slot</button>
+          <button type="button" class="switch-btn" data-view="matrix" aria-pressed="false">Matriks</button>
         </div>
       </div>
 
@@ -206,9 +206,19 @@ const rateDisplay = successRate !== null ? `${successRate}%` : '—';
   function applyFilter(filterKey: string) {
     activeFilter = filterKey;
     if (matrixFiltersEl) {
+      let activeBtn: HTMLButtonElement | null = null;
       matrixFiltersEl.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((b) => {
-        b.setAttribute('aria-pressed', (b.dataset.filter || 'all') === filterKey ? 'true' : 'false');
+        const isActive = (b.dataset.filter || 'all') === filterKey;
+        b.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        if (isActive) activeBtn = b;
       });
+      if (activeBtn) {
+        (activeBtn as HTMLButtonElement).scrollIntoView({
+          block: 'nearest',
+          inline: 'nearest',
+          container: 'nearest',
+        } as ScrollIntoViewOptions);
+      }
     }
     if (matrixGridEl) {
       matrixGridEl.querySelectorAll<HTMLButtonElement>('.slot-cell').forEach((c) => {
@@ -238,13 +248,52 @@ const rateDisplay = successRate !== null ? `${successRate}%` : '—';
     });
   }
 
+  const supportsScrollTimeline =
+    typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('animation-timeline', 'scroll()');
+  const switcherObservers = new WeakMap<HTMLElement, IntersectionObserver>();
+
+  function observeSwitcherOverflow(scroller: HTMLElement) {
+    if (supportsScrollTimeline) return;
+    switcherObservers.get(scroller)?.disconnect();
+    const first = scroller.firstElementChild;
+    const last = scroller.lastElementChild;
+    if (!first || !last) {
+      scroller.classList.remove('more-start', 'more-end');
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const { target, intersectionRatio } of entries) {
+          if (target === first) {
+            scroller.classList.toggle('more-start', intersectionRatio < 1);
+          }
+          if (target === last) {
+            scroller.classList.toggle('more-end', intersectionRatio < 1);
+          }
+        }
+      },
+      { root: scroller, threshold: 1, rootMargin: '1px' },
+    );
+    observer.observe(first);
+    observer.observe(last);
+    switcherObservers.set(scroller, observer);
+  }
+
+  document.querySelectorAll<HTMLElement>('.switcher').forEach((el) => {
+    observeSwitcherOverflow(el);
+  });
+
   viewBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       const mode = btn.dataset.view;
       viewBtns.forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+      btn.scrollIntoView({ block: 'nearest', inline: 'nearest', container: 'nearest' } as ScrollIntoViewOptions);
       const isFeed = mode === 'feed';
       if (panelFeed) panelFeed.hidden = !isFeed;
       if (panelMatrix) panelMatrix.hidden = isFeed;
+      if (!isFeed && matrixFiltersEl) {
+        observeSwitcherOverflow(matrixFiltersEl);
+      }
       if (summaryEl) {
         summaryEl.textContent = isFeed
           ? summaryEl.dataset.feedSummary ?? ''
@@ -324,6 +373,7 @@ const rateDisplay = successRate !== null ? `${successRate}%` : '—';
         frag.appendChild(btn);
       }
       matrixFiltersEl.replaceChildren(frag);
+      observeSwitcherOverflow(matrixFiltersEl);
     }
 
     if (matrixGridEl) {
