@@ -68,7 +68,7 @@ const slots = Array.from({ length: MAX_SLOTS }, (_, idx) => {
   };
 });
 
-const sectionDesc = `Dari ${total} antrean terakhir di bot (refunded tidak dihitung gagal).`;
+const sectionDesc = `Dari ${total} antrean terakhir di bot (refunded dikecualikan).`;
 const feedSummary = total > MAX_FEED_ROWS ? `${MAX_FEED_ROWS} terbaru dari ${total} antrean` : `${total} antrean tercatat`;
 const matrixSummary = `${total} dari ${MAX_SLOTS} slot terisi`;
 const rateDisplay = successRate !== null ? `${successRate}%` : '—';
