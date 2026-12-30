@@ -24,7 +24,7 @@ const totalVerified = attempts.filter((a) => normalizeStatus(a.status) === 'veri
 const totalRefunded = attempts.filter((a) => normalizeStatus(a.status) === 'refunded').length;
 const totalFailed = attempts.filter((a) => normalizeStatus(a.status) === 'failed').length;
 const totalPending = attempts.filter((a) => normalizeStatus(a.status) === 'pending').length;
-const finished = totalVerified + totalRefunded + totalFailed;
+const finished = totalVerified + totalFailed;
 const successRate = finished > 0 ? Math.round((totalVerified / finished) * 100) : null;
 const updatedLabel = formatDateShortId(activity.updatedAt);
 
@@ -68,7 +68,7 @@ const slots = Array.from({ length: MAX_SLOTS }, (_, idx) => {
   };
 });
 
-const sectionDesc = `Dihitung dari ${total} antrean terakhir di bot.`;
+const sectionDesc = `Dari ${total} antrean terakhir di bot (refunded tidak dihitung gagal).`;
 const feedSummary = total > MAX_FEED_ROWS ? `${MAX_FEED_ROWS} terbaru dari ${total} antrean` : `${total} antrean tercatat`;
 const matrixSummary = `${total} dari ${MAX_SLOTS} slot terisi`;
 const rateDisplay = successRate !== null ? `${successRate}%` : '—';
