@@ -1,6 +1,10 @@
 export const SITE = {
   name: 'Kogane Store',
-  tagline: 'Bantu verifikasi mahasiswa Google AI Student region Indonesia lewat bot Telegram, pokok Rp 33.000 dengan garansi 24 jam (refund atau verifikasi ulang).',
+  metaTitle: 'Kogane Store — Verifikasi Google AI Student (ID)',
+  tagline:
+    'Verifikasi mahasiswa Google AI Plus & AI Pro (ID) via @kogane_verifier_bot. Pokok Rp 33.000, garansi 24 jam (Verifikasi Ulang 33% atau Refund).',
+  ogImageAlt:
+    'Kogane Store — Verifikasi Google AI Plus & AI Pro via @kogane_verifier_bot, pokok Rp 33.000 dengan garansi 24 jam.',
   url: 'https://kogane.env.pm',
   botUrl: 'https://t.me/kogane_verifier_bot',
   botHandle: '@kogane_verifier_bot',
@@ -53,7 +57,7 @@ export const SITE = {
       },
       {
         title: 'Pantau lewat tombol bot',
-        body: 'Estimasi 30 menit ~ 2 hari. Jika gagal < 24 jam, pilih Verifikasi Ulang (33%) atau Refund.',
+        body: 'Estimasi 30 menit ~ 2 hari. Gagal < 24 jam? Pilih Verifikasi Ulang (33%, instan) atau Refund (jeda 48 jam).',
       },
     ],
   },
@@ -67,7 +71,7 @@ export const SITE = {
       { cmd: '/generate', desc: 'Ajukan data mahasiswa baru' },
       { cmd: '/status', desc: 'Pantau status antrean & durasi' },
       { cmd: '/check', desc: 'Cek hasil review SheerID' },
-      { cmd: '/refund', desc: 'Klaim refund & hitung mundur 24 jam' },
+      { cmd: '/refund', desc: 'Refund pokok 24 jam (jeda 48 jam)' },
       { cmd: '/cancel', desc: 'Batalkan antrean belum bayar' },
       { cmd: '/panduan', desc: 'Panduan langkah demi langkah' },
       { cmd: '/syarat', desc: 'Ketentuan layanan & garansi' },
@@ -94,7 +98,8 @@ export const SITE = {
       'Maks 1 antrean aktif dan 10 order/hari; antrean unpaid kedaluwarsa dalam 2 jam dan review Admin dalam 4 jam.',
       'Konfirmasi bayar QRIS maks 3x; pembayaran lewat batas atau review konfirmasi >12 jam ditutup otomatis.',
       'Tarif transaksi baru Rp 33.000; status success bersifat final (non-refundable) dan kode unik adalah biaya bot.',
-      'Pesanan paid yang gagal dalam 24 jam dapat di-refund atau memakai Verifikasi Ulang (tanpa bayar ulang, potong 33% saldo per coba, maks 3x hingga Rp 0, wajib Gmail berbeda).',
+      'Order paid yang gagal <24 jam bisa memakai Verifikasi Ulang (instan tanpa jeda, potong 33% saldo per coba, maks 3x hingga Rp 0, wajib Gmail baru) atau Refund sisa pokok.',
+      'Klaim refund mengaktifkan jeda pengajuan baru 48 jam dengan eskalasi +48 jam tiap refund berulang dalam 30 hari.',
     ],
   },
   faqSection: {
@@ -115,7 +120,7 @@ export const SITE = {
       },
       {
         q: 'Bagaimana jika verifikasi gagal setelah bayar?',
-        a: 'Dalam 24 jam sejak kegagalan awal, pilih tombol Verifikasi Ulang (tanpa bayar QRIS ulang, potong saldo 33%, wajib Gmail baru) atau ajukan Refund sisa pokok.',
+        a: 'Dalam 24 jam sejak kegagalan awal, pilih Verifikasi Ulang (instan tanpa jeda & tanpa QRIS ulang, potong saldo 33%, wajib Gmail baru) atau ajukan Refund sisa pokok (mengaktifkan jeda order baru 48 jam, +48 jam per refund berulang).',
       },
       {
         q: 'Berlaku untuk region mana?',
@@ -123,7 +128,7 @@ export const SITE = {
       },
       {
         q: 'Gimana cara klaim refund?',
-        a: 'Tekan tombol Refund di @kogane_verifier_bot maksimal 24 jam sejak status failed untuk order paid.',
+        a: 'Tekan tombol Refund di @kogane_verifier_bot maksimal 24 jam sejak status failed untuk order paid. Klaim refund mengaktifkan jeda pengajuan baru 48 jam (+48 jam tiap refund berulang dalam 30 hari).',
       },
     ],
   },
