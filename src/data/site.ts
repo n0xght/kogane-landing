@@ -17,7 +17,7 @@ export const SITE = {
     primaryCta: 'Pesan sekarang',
     secondaryCta: 'Lihat caranya',
     meta: 'Pokok Rp 33.000 + kode unik QRIS. Gagal? Verifikasi ulang 33% atau refund 24 jam.',
-    receiptTitle: 'Kogane Verifier',
+    receiptTitle: '@kogane_verifier_bot',
     rows: [
       { key: 'Layanan', val: 'AI Plus / AI Pro', mono: false },
       { key: 'Estimasi', val: '30 menit ~ 2 hari', mono: true },

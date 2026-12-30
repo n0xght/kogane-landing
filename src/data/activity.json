@@ -4,8 +4,8 @@
   "summary": {
     "verified": 12,
     "refunded": 15,
-    "failed": 5,
-    "pending": 0
+    "failed": 2,
+    "pending": 3
   },
   "attempts": [
     {
@@ -110,7 +110,7 @@
     },
     {
       "date": "2026-12-29",
-      "status": "failed"
+      "status": "pending"
     },
     {
       "date": "2026-12-29",
@@ -130,11 +130,11 @@
     },
     {
       "date": "2026-12-29",
-      "status": "failed"
+      "status": "pending"
     },
     {
       "date": "2026-12-29",
-      "status": "failed"
+      "status": "pending"
     }
   ]
 }

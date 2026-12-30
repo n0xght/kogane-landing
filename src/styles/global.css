@@ -535,11 +535,41 @@ p {
   border-bottom: var(--rule) solid var(--color-hairline);
 }
 
+.receipt-head-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
 .receipt-title {
   font-weight: 600;
   font-size: var(--type-body);
   letter-spacing: -0.015em;
   color: var(--p-purple);
+}
+
+.live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: var(--rounded-pill);
+  background: rgba(0, 240, 181, 0.16);
+  border: var(--rule) solid rgba(0, 240, 181, 0.52);
+  color: #0e5a44;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--p-mint);
+  box-shadow: 0 0 0 2px rgba(0, 240, 181, 0.28);
 }
 
 .receipt-sub {
@@ -943,8 +973,8 @@ p {
 }
 
 .slot-cell--pending {
-  background: rgba(94, 35, 157, 0.38);
-  border-color: rgba(94, 35, 157, 0.55);
+  background: #c9c7c0;
+  border-color: #aba89f;
 }
 
 .slot-cell.is-dim {

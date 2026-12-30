@@ -48,9 +48,9 @@
   --color-kumo-warning-border: rgba(246, 16, 103, 0.32);
   --color-kumo-warning-ink: #ad0646;
 
-  --color-kumo-pending-bg: rgba(94, 35, 157, 0.1);
-  --color-kumo-pending-border: rgba(94, 35, 157, 0.26);
-  --color-kumo-pending-ink: #5e239d;
+  --color-kumo-pending-bg: rgba(45, 18, 76, 0.06);
+  --color-kumo-pending-border: rgba(45, 18, 76, 0.22);
+  --color-kumo-pending-ink: #4b4856;
 
   /* Typography: Inter + IBM Plex Mono */
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;

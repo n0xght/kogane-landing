@@ -128,7 +128,7 @@ const rateDisplay = successRate !== null ? `${successRate}%` : '—';
               <button type="button" class="switch-btn" data-filter="failed" aria-pressed="false">Failed</button>
             )}
             {totalPending > 0 && (
-              <button type="button" class="switch-btn" data-filter="pending" aria-pressed="false">Antre</button>
+              <button type="button" class="switch-btn" data-filter="pending" aria-pressed="false">Pending</button>
             )}
           </div>
         </div>
@@ -310,7 +310,7 @@ const rateDisplay = successRate !== null ? `${successRate}%` : '—';
         { key: 'verified', label: 'Verified', show: true },
         { key: 'refunded', label: 'Refunded', show: refundedCount > 0 },
         { key: 'failed', label: 'Failed', show: failedCount > 0 },
-        { key: 'pending', label: 'Antre', show: pendingCount > 0 },
+        { key: 'pending', label: 'Pending', show: pendingCount > 0 },
       ];
       const frag = document.createDocumentFragment();
       for (const d of defs) {
@@ -366,6 +366,7 @@ const rateDisplay = successRate !== null ? `${successRate}%` : '—';
         updatedAt: typeof data.updatedAt === 'string' ? data.updatedAt : '',
         attempts: data.attempts,
       });
+      window.dispatchEvent(new CustomEvent('kogane:activity', { detail: data }));
     })
     .catch(() => {
       // Keep static SSR snapshot if live endpoint is unavailable (e.g. GitHub Pages mirror)

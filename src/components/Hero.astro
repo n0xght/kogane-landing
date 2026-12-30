@@ -5,7 +5,7 @@ import { SITE } from '../data/site';
 
 interface AttemptEntry {
   date: string;
-  status: 'success' | 'failed' | 'pending' | string;
+  status: 'verified' | 'success' | 'refunded' | 'failed' | 'pending' | string;
 }
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
@@ -60,8 +60,13 @@ const receiptSub = latest
         <aside class="receipt-panel" aria-label="Ringkasan verifikasi Kogane Store">
           <div class="receipt-top">
             <div>
-              <div class="receipt-title">{SITE.hero.receiptTitle}</div>
-              <div class="receipt-sub mono">{receiptSub}</div>
+              <div class="receipt-head-row">
+                <div class="receipt-title">{SITE.hero.receiptTitle}</div>
+                <span class="live-pill mono" aria-label="Tracker live">
+                  <span class="live-dot" aria-hidden="true"></span>live
+                </span>
+              </div>
+              <div id="hero-receipt-sub" class="receipt-sub mono">{receiptSub}</div>
             </div>
             <img
               src={`${base}mascot-icon.png`}
@@ -83,11 +88,55 @@ const receiptSub = latest
           </ul>
 
           <div class="receipt-foot">
-            <span class="receipt-sub mono">Update {updatedLabel}</span>
-            <span class={`kumo-badge ${badgeInfo.cls}`}>{badgeInfo.label}</span>
+            <span id="hero-receipt-updated" class="receipt-sub mono">Update {updatedLabel}</span>
+            <span id="hero-receipt-badge" class={`kumo-badge ${badgeInfo.cls}`}>{badgeInfo.label}</span>
           </div>
         </aside>
       </div>
     </div>
   </section>
 </div>
+
+<script>
+  const HERO_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  const HERO_BADGE = {
+    verified: { label: 'Verified', cls: 'kumo-badge--success' },
+    success: { label: 'Verified', cls: 'kumo-badge--success' },
+    refunded: { label: 'Refunded', cls: 'kumo-badge--refunded' },
+    failed: { label: 'Failed', cls: 'kumo-badge--danger' },
+    pending: { label: 'Pending', cls: 'kumo-badge--pending' },
+  } as const;
+
+  function fmtDateShort(iso: string): string {
+    const parts = iso.split('-').map(Number);
+    const y = parts[0];
+    const m = parts[1];
+    const d = parts[2];
+    if (!y || !m || !d) return iso;
+    return `${d} ${HERO_MONTHS[m - 1] ?? ''} ${y}`;
+  }
+
+  window.addEventListener('kogane:activity', (ev: Event) => {
+    const data = (ev as CustomEvent<{ updatedAt?: string; attempts?: Array<{ date: string; status: string }> }>).detail;
+    if (!data || !Array.isArray(data.attempts)) return;
+    const attempts = data.attempts;
+    const latest = attempts.length > 0 ? attempts[attempts.length - 1] : null;
+    const subEl = document.getElementById('hero-receipt-sub');
+    const updatedEl = document.getElementById('hero-receipt-updated');
+    const badgeEl = document.getElementById('hero-receipt-badge');
+
+    if (subEl) {
+      subEl.textContent = latest
+        ? `Antrean #${attempts.length} · ${fmtDateShort(latest.date)}`
+        : 'Belum ada antrean';
+    }
+    if (updatedEl && typeof data.updatedAt === 'string' && data.updatedAt) {
+      updatedEl.textContent = `Update ${fmtDateShort(data.updatedAt)}`;
+    }
+    if (badgeEl && latest) {
+      const info = HERO_BADGE[latest.status as keyof typeof HERO_BADGE] ?? HERO_BADGE.pending;
+      badgeEl.textContent = info.label;
+      badgeEl.className = `kumo-badge ${info.cls}`;
+    }
+  });
+</script>
