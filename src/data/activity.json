@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-30",
+  "updatedAt": "2026-12-31",
   "maxSlots": 50,
   "summary": {
     "verified": 12,
-    "refunded": 15,
+    "refunded": 19,
     "failed": 2,
-    "pending": 3
+    "pending": 6
   },
   "attempts": [
     {
@@ -110,7 +110,7 @@
     },
     {
       "date": "2026-12-29",
-      "status": "pending"
+      "status": "refunded"
     },
     {
       "date": "2026-12-29",
@@ -130,11 +130,39 @@
     },
     {
       "date": "2026-12-29",
-      "status": "pending"
+      "status": "refunded"
     },
     {
       "date": "2026-12-29",
+      "status": "refunded"
+    },
+    {
+      "date": "2026-12-30",
       "status": "pending"
+    },
+    {
+      "date": "2026-12-30",
+      "status": "pending"
+    },
+    {
+      "date": "2026-12-30",
+      "status": "pending"
+    },
+    {
+      "date": "2026-12-30",
+      "status": "pending"
+    },
+    {
+      "date": "2026-12-30",
+      "status": "pending"
+    },
+    {
+      "date": "2026-12-30",
+      "status": "pending"
+    },
+    {
+      "date": "2026-12-31",
+      "status": "refunded"
     }
   ]
 }
