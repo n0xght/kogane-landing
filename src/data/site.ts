@@ -95,7 +95,7 @@ export const SITE = {
     rules: [
       'Layanan hanya memverifikasi status mahasiswa (region Indonesia); klaim promo & link kedaluwarsa tanggung jawab pengguna.',
       'Browser dan jaringan biasa wajib sama sampai Finish Verifying, tanpa VPN/proxy.',
-      'Maks 1 antrean aktif dan 10 order/hari; antrean unpaid kedaluwarsa dalam 2 jam dan review Admin dalam 4 jam.',
+      'Maks 10 antrean aktif dan 10 order/hari; antrean unpaid kedaluwarsa dalam 2 jam dan review Admin dalam 4 jam.',
       'Konfirmasi bayar QRIS maks 3x; pembayaran lewat batas atau review konfirmasi >12 jam ditutup otomatis.',
       'Tarif transaksi baru Rp 33.000; status success bersifat final (non-refundable) dan kode unik adalah biaya bot.',
       'Order paid yang gagal <24 jam bisa memakai Verifikasi Ulang (instan tanpa jeda, potong 33% saldo per coba, maks 3x hingga Rp 0, wajib Gmail baru) atau Refund sisa pokok.',
